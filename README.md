@@ -60,11 +60,14 @@ for (var chunk : client.chat().sendStream(SendChatStreamRequest.builder()
     .model("deepseek/deepseek-v4.1-flash")
     .messages(messages)
     .build())) {
+  chunk.getError().ifPresent(e -> { throw new RuntimeException("stream failed: " + e.getMessage()); });
   if (!chunk.getChoices().isEmpty()) {
     System.out.print(chunk.getChoices().get(0).getDelta().getContent().orElse(""));
   }
 }
 ```
+
+Если ошибка случится посреди потока, HTTP-статус уже 200: она придёт последним чанком с `finish_reason: "error"` и полем `chunk.getError()`. Проверяйте его, иначе оборванный ответ выглядит как успешный.
 
 Так же работают `client.responses().sendStream()` и `client.messages().sendStream()` (Anthropic Messages). Асинхронный клиент — `AsyncZvenoAI`, методы возвращают `CompletableFuture`.
 

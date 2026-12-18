@@ -106,6 +106,24 @@ class ScenariosTest {
   }
 
   @Test
+  void chatStreamExposesMidStreamError() throws Exception {
+    server.enqueue(sse("data: {\"id\":\"g\",\"object\":\"chat.completion.chunk\",\"created\":1,"
+        + "\"model\":\"m/x\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"при\"},"
+        + "\"finish_reason\":null}]}\n\n"
+        + "data: {\"id\":\"g\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"m/x\","
+        + "\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"error\"}],"
+        + "\"error\":{\"code\":502,\"message\":\"upstream failed\"}}\n\ndata: [DONE]\n\n"));
+    List<ChatCompletionStreamChunk> got = new ArrayList<>();
+    for (ChatCompletionStreamChunk c : client.chat().sendStream(
+        SendChatStreamRequest.builder().model("m/x").messages(HI).build())) {
+      got.add(c);
+    }
+    assertEquals(2, got.size());
+    assertTrue(!got.get(0).getError().isPresent());
+    assertEquals("upstream failed", got.get(1).getError().get().getMessage());
+  }
+
+  @Test
   void messagesStreamParsesNamedAnthropicEvents() throws Exception {
     String[] events = {
       "{\"type\":\"message_start\",\"message\":{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"assistant\","

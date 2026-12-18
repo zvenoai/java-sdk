@@ -46,12 +46,14 @@ public final class ChatCompletionStreamChunk {
 
   private final Optional<ChatDebugInfo> debug;
 
+  private final Optional<StreamErrorObject> error;
+
   private final Map<String, Object> additionalProperties;
 
   private ChatCompletionStreamChunk(String id, ChatCompletionStreamChunkObject object, long created,
       String model, Optional<String> provider, List<ChatCompletionChunkChoice> choices,
       Optional<String> systemFingerprint, Optional<ChatUsage> usage, Optional<ChatDebugInfo> debug,
-      Map<String, Object> additionalProperties) {
+      Optional<StreamErrorObject> error, Map<String, Object> additionalProperties) {
     this.id = id;
     this.object = object;
     this.created = created;
@@ -61,6 +63,7 @@ public final class ChatCompletionStreamChunk {
     this.systemFingerprint = systemFingerprint;
     this.usage = usage;
     this.debug = debug;
+    this.error = error;
     this.additionalProperties = additionalProperties;
   }
 
@@ -136,6 +139,14 @@ public final class ChatCompletionStreamChunk {
     return debug;
   }
 
+  /**
+   * @return Ошибка посреди потока. Приходит в последнем чанке вместе с finish_reason &quot;error&quot;; HTTP-статус уже 200
+   */
+  @JsonProperty("error")
+  public Optional<StreamErrorObject> getError() {
+    return error;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -148,12 +159,12 @@ public final class ChatCompletionStreamChunk {
   }
 
   private boolean equalTo(ChatCompletionStreamChunk other) {
-    return id.equals(other.id) && object.equals(other.object) && created == other.created && model.equals(other.model) && provider.equals(other.provider) && choices.equals(other.choices) && systemFingerprint.equals(other.systemFingerprint) && usage.equals(other.usage) && debug.equals(other.debug);
+    return id.equals(other.id) && object.equals(other.object) && created == other.created && model.equals(other.model) && provider.equals(other.provider) && choices.equals(other.choices) && systemFingerprint.equals(other.systemFingerprint) && usage.equals(other.usage) && debug.equals(other.debug) && error.equals(other.error);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.id, this.object, this.created, this.model, this.provider, this.choices, this.systemFingerprint, this.usage, this.debug);
+    return Objects.hash(this.id, this.object, this.created, this.model, this.provider, this.choices, this.systemFingerprint, this.usage, this.debug, this.error);
   }
 
   @java.lang.Override
@@ -238,6 +249,13 @@ public final class ChatCompletionStreamChunk {
     _FinalStage debug(Optional<ChatDebugInfo> debug);
 
     _FinalStage debug(ChatDebugInfo debug);
+
+    /**
+     * <p>Ошибка посреди потока. Приходит в последнем чанке вместе с finish_reason &quot;error&quot;; HTTP-статус уже 200</p>
+     */
+    _FinalStage error(Optional<StreamErrorObject> error);
+
+    _FinalStage error(StreamErrorObject error);
   }
 
   @JsonIgnoreProperties(
@@ -251,6 +269,8 @@ public final class ChatCompletionStreamChunk {
     private long created;
 
     private String model;
+
+    private Optional<StreamErrorObject> error = Optional.empty();
 
     private Optional<ChatDebugInfo> debug = Optional.empty();
 
@@ -278,6 +298,7 @@ public final class ChatCompletionStreamChunk {
       systemFingerprint(other.getSystemFingerprint());
       usage(other.getUsage());
       debug(other.getDebug());
+      error(other.getError());
       return this;
     }
 
@@ -322,6 +343,29 @@ public final class ChatCompletionStreamChunk {
     @JsonSetter("model")
     public _FinalStage model(@NotNull String model) {
       this.model = Objects.requireNonNull(model, "model must not be null");
+      return this;
+    }
+
+    /**
+     * <p>Ошибка посреди потока. Приходит в последнем чанке вместе с finish_reason &quot;error&quot;; HTTP-статус уже 200</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage error(StreamErrorObject error) {
+      this.error = Optional.ofNullable(error);
+      return this;
+    }
+
+    /**
+     * <p>Ошибка посреди потока. Приходит в последнем чанке вместе с finish_reason &quot;error&quot;; HTTP-статус уже 200</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "error",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage error(Optional<StreamErrorObject> error) {
+      this.error = error;
       return this;
     }
 
@@ -457,12 +501,12 @@ public final class ChatCompletionStreamChunk {
 
     @java.lang.Override
     public ChatCompletionStreamChunk build() {
-      return new ChatCompletionStreamChunk(id, object, created, model, provider, choices, systemFingerprint, usage, debug, additionalProperties);
+      return new ChatCompletionStreamChunk(id, object, created, model, provider, choices, systemFingerprint, usage, debug, error, additionalProperties);
     }
 
     @JsonAnySetter
     private void putAdditionalPropertyFromJson(String key, Object value) {
-      if (key.equalsIgnoreCase("id") || key.equalsIgnoreCase("object") || key.equalsIgnoreCase("created") || key.equalsIgnoreCase("model") || key.equalsIgnoreCase("provider") || key.equalsIgnoreCase("choices") || key.equalsIgnoreCase("system_fingerprint") || key.equalsIgnoreCase("usage") || key.equalsIgnoreCase("debug")) {
+      if (key.equalsIgnoreCase("id") || key.equalsIgnoreCase("object") || key.equalsIgnoreCase("created") || key.equalsIgnoreCase("model") || key.equalsIgnoreCase("provider") || key.equalsIgnoreCase("choices") || key.equalsIgnoreCase("system_fingerprint") || key.equalsIgnoreCase("usage") || key.equalsIgnoreCase("debug") || key.equalsIgnoreCase("error")) {
         return;
       }
       this.additionalProperties.put(key, value);
