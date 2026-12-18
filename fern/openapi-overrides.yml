@@ -1,0 +1,144 @@
+components:
+  schemas:
+    ModelResponse:
+      properties:
+        price_in_per_1k: {x-fern-property-name: price_in_per_1k}
+        price_out_per_1k: {x-fern-property-name: price_out_per_1k}
+    ChatMessage:
+      properties:
+        content:
+          nullable: true
+          type: null
+          items: null
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                $ref: '#/components/schemas/MessageContentPart'
+          description: Содержимое сообщения — строка или массив частей (текст, изображения, файлы, аудио)
+    AnthropicMessagesStreamEvent:
+      type: object
+      description: Событие потока Anthropic Messages (message_start, content_block_start, content_block_delta, content_block_stop, message_delta, message_stop, ping, error)
+      required: [type]
+      properties:
+        type: {type: string, description: Тип события}
+        message: {$ref: '#/components/schemas/AnthropicMessagesStreamMessage'}
+        index: {type: integer, description: Индекс блока содержимого}
+        content_block: {$ref: '#/components/schemas/AnthropicContentBlock'}
+        delta: {$ref: '#/components/schemas/AnthropicMessagesStreamDelta'}
+        usage: {$ref: '#/components/schemas/AnthropicMessagesStreamUsage'}
+        error: {$ref: '#/components/schemas/AnthropicErrorDetail'}
+    AnthropicMessagesStreamMessage:
+      type: object
+      description: Сообщение в событии message_start; итоговые поля приходят позже, в message_delta
+      properties:
+        id: {type: string}
+        type: {type: string}
+        role: {type: string}
+        model: {type: string}
+        content:
+          type: array
+          items: {$ref: '#/components/schemas/AnthropicContentBlock'}
+        stop_reason: {type: string, nullable: true}
+        stop_sequence: {type: string, nullable: true}
+        usage: {$ref: '#/components/schemas/AnthropicMessagesStreamUsage'}
+    AnthropicMessagesStreamDelta:
+      type: object
+      description: Приращение в content_block_delta (text_delta, input_json_delta, thinking_delta, signature_delta) или итог в message_delta
+      properties:
+        type: {type: string}
+        text: {type: string}
+        partial_json: {type: string}
+        thinking: {type: string}
+        signature: {type: string}
+        stop_reason: {type: string, nullable: true}
+        stop_sequence: {type: string, nullable: true}
+    AnthropicMessagesStreamUsage:
+      type: object
+      description: Расход токенов; в message_delta приходит только output_tokens
+      properties:
+        input_tokens: {type: integer}
+        output_tokens: {type: integer}
+        cache_creation_input_tokens: {type: integer}
+        cache_read_input_tokens: {type: integer}
+  securitySchemes:
+    BearerAuth:
+      x-fern-bearer:
+        name: apiKey
+        env: ZVENOAI_API_KEY
+paths:
+  /v1/chat/completions:
+    post:
+      x-fern-sdk-group-name: chat
+      x-fern-sdk-method-name: send
+      x-fern-streaming:
+        stream-condition: $request.stream
+        format: sse
+        terminator: '[DONE]'
+        response:
+          $ref: '#/components/schemas/ChatCompletionResponse'
+        response-stream:
+          $ref: '#/components/schemas/ChatCompletionStreamChunk'
+  /v1/responses:
+    post:
+      x-fern-sdk-group-name: responses
+      x-fern-sdk-method-name: send
+      x-fern-streaming:
+        stream-condition: $request.stream
+        format: sse
+        terminator: '[DONE]'
+        response:
+          $ref: '#/components/schemas/ResponsesResponse'
+        response-stream:
+          $ref: '#/components/schemas/ResponsesStreamEvent'
+  /v1/messages:
+    post:
+      x-fern-sdk-group-name: messages
+      x-fern-sdk-method-name: send
+      x-fern-streaming:
+        stream-condition: $request.stream
+        format: sse
+        response:
+          $ref: '#/components/schemas/AnthropicMessagesResponse'
+        response-stream:
+          $ref: '#/components/schemas/AnthropicMessagesStreamEvent'
+  /v1/embeddings:
+    post: {x-fern-sdk-group-name: embeddings, x-fern-sdk-method-name: generate}
+  /v1/embeddings/models:
+    get: {x-fern-sdk-group-name: embeddings, x-fern-sdk-method-name: list_models}
+  /v1/models:
+    get: {x-fern-sdk-group-name: models, x-fern-sdk-method-name: list}
+  /v1/models/{vendor}/{model}/providers:
+    get: {x-fern-sdk-group-name: models, x-fern-sdk-method-name: list_providers}
+  /v1/generation:
+    get: {x-fern-sdk-group-name: generations, x-fern-sdk-method-name: get}
+  /v1/key:
+    get: {x-fern-sdk-group-name: key, x-fern-sdk-method-name: get}
+  /v1/credits:
+    get: {x-fern-sdk-group-name: credits, x-fern-sdk-method-name: get}
+  /v1/activity:
+    get: {x-fern-sdk-group-name: activity, x-fern-sdk-method-name: get}
+  /v1/rerank:
+    post: {x-fern-sdk-group-name: rerank, x-fern-sdk-method-name: rerank}
+  /v1/files:
+    post: {x-fern-sdk-group-name: files, x-fern-sdk-method-name: upload}
+    get: {x-fern-sdk-group-name: files, x-fern-sdk-method-name: list}
+  /v1/files/{file_id}:
+    get: {x-fern-sdk-group-name: files, x-fern-sdk-method-name: get}
+    delete: {x-fern-sdk-group-name: files, x-fern-sdk-method-name: delete}
+  /v1/images:
+    post: {x-fern-sdk-group-name: images, x-fern-sdk-method-name: generate}
+  /v1/images/generations:
+    post: {x-fern-sdk-group-name: images, x-fern-sdk-method-name: create_generation}
+  /v1/audio/transcriptions:
+    post: {x-fern-sdk-group-name: audio, x-fern-sdk-method-name: transcribe}
+  /v1/moderations:
+    post: {x-fern-sdk-group-name: moderations, x-fern-sdk-method-name: create}
+  /v1/videos:
+    post: {x-fern-sdk-group-name: videos, x-fern-sdk-method-name: create}
+  /v1/videos/models:
+    get: {x-fern-sdk-group-name: videos, x-fern-sdk-method-name: list_models}
+  /v1/videos/{id}:
+    get: {x-fern-sdk-group-name: videos, x-fern-sdk-method-name: get}
+  /v1/videos/{id}/content:
+    get: {x-fern-sdk-group-name: videos, x-fern-sdk-method-name: get_content}
