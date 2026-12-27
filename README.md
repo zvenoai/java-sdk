@@ -102,7 +102,9 @@ System.out.println(key.getBalance()); // рубли
 
 ## Настройки
 
-`ZvenoAI.builder()` принимает `.timeout(секунды)`, `.maxRetries(n)`, `.url(...)` для своего адреса и `.httpClient(...)` для своего `OkHttpClient`. В каждый метод можно передать `RequestOptions`. Сырой ответ с заголовками — `client.chat().withRawResponse()`.
+`ZvenoAI.builder()` принимает `.timeout(секунды)` (по умолчанию 600), `.maxRetries(n)`, `.url(...)` для своего адреса и `.httpClient(...)` для своего `OkHttpClient`. В каждый метод можно передать `RequestOptions`. Сырой ответ с заголовками — `client.chat().withRawResponse()`.
+
+Повтор безопасен для платных запросов: SDK добавляет к каждому POST заголовок `Idempotency-Key`, и повторный `videos().create()` вернёт первую задачу, а не создаст вторую. Свой ключ можно передать в запросе.
 
 ## Известные ограничения
 

@@ -7,6 +7,7 @@ package ai.zveno.resources.files;
 import ai.zveno.core.BodyProperties;
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.FileStream;
+import ai.zveno.core.IdempotencyUtils;
 import ai.zveno.core.ObjectMappers;
 import ai.zveno.core.PathSegments;
 import ai.zveno.core.QueryStringMapper;
@@ -232,7 +233,7 @@ public class AsyncRawFilesClient {
         Request.Builder _requestBuilder = new Request.Builder()
           .url(httpUrl.build())
           .method("POST", multipartBodyBuilder.build())
-          .headers(Headers.of(clientOptions.headers(requestOptions)))
+          .headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(clientOptions.headers(requestOptions), "Idempotency-Key")))
           .addHeader("Accept", "application/json");
         if (request.getAnthropicVersion().isPresent()) {
           _requestBuilder.addHeader("anthropic-version", request.getAnthropicVersion().get());
@@ -327,7 +328,7 @@ public class AsyncRawFilesClient {
           Request.Builder _requestBuilder = new Request.Builder();
           _requestBuilder.url(httpUrl.build());
           _requestBuilder.method("POST", body);
-          _requestBuilder.headers(Headers.of(this.clientOptions.headers((RequestOptions) null)));
+          _requestBuilder.headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(this.clientOptions.headers((RequestOptions) null), "Idempotency-Key")));
           Request okhttpRequest = _requestBuilder.build();
           OkHttpClient client = clientOptions.httpClient();
           CompletableFuture<ZvenoAIHttpResponse<UploadFilesResponse>> future = new CompletableFuture<>();
@@ -413,7 +414,7 @@ public class AsyncRawFilesClient {
             Request.Builder _requestBuilder = new Request.Builder();
             _requestBuilder.url(httpUrl.build());
             _requestBuilder.method("POST", body);
-            _requestBuilder.headers(Headers.of(this.clientOptions.headers((RequestOptions) null)));
+            _requestBuilder.headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(this.clientOptions.headers((RequestOptions) null), "Idempotency-Key")));
             Request okhttpRequest = _requestBuilder.build();
             OkHttpClient client = clientOptions.httpClient();
             CompletableFuture<ZvenoAIHttpResponse<UploadFilesResponse>> future = new CompletableFuture<>();
@@ -504,7 +505,7 @@ public class AsyncRawFilesClient {
               Request.Builder _requestBuilder = new Request.Builder();
               _requestBuilder.url(httpUrl.build());
               _requestBuilder.method("POST", body);
-              _requestBuilder.headers(Headers.of(this.clientOptions.headers(requestOptions)));
+              _requestBuilder.headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(this.clientOptions.headers(requestOptions), "Idempotency-Key")));
               Request okhttpRequest = _requestBuilder.build();
               OkHttpClient client = clientOptions.httpClient();
               if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
@@ -601,7 +602,7 @@ public class AsyncRawFilesClient {
                 Request.Builder _requestBuilder = new Request.Builder();
                 _requestBuilder.url(httpUrl.build());
                 _requestBuilder.method("POST", body);
-                _requestBuilder.headers(Headers.of(this.clientOptions.headers(requestOptions)));
+                _requestBuilder.headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(this.clientOptions.headers(requestOptions), "Idempotency-Key")));
                 Request okhttpRequest = _requestBuilder.build();
                 OkHttpClient client = clientOptions.httpClient();
                 if (requestOptions != null && requestOptions.getTimeout().isPresent()) {

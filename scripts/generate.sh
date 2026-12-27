@@ -14,6 +14,7 @@ fern generate --local --group java --force --version "$version"
 rm -rf src/main/java/ai/zveno src/test/java/ai/zveno/core
 mkdir -p src/main/java/ai/zveno src/test/java/ai/zveno
 mv build/java/src/main/java/* src/main/java/ai/zveno/
+python3 -I scripts/patch_generated.py src/main/java/ai/zveno
 mv build/java/src/test/java/* src/test/java/ai/zveno/ 2>/dev/null || true
 mv build/java/reference.md REFERENCE.md
 rm -rf build

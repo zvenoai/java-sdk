@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 
 public class AsyncZvenoAIBuilder {
@@ -46,6 +47,8 @@ public class AsyncZvenoAIBuilder {
   private Environment environment = Environment.PRODUCTION;
 
   private OkHttpClient httpClient;
+
+  private final List<Interceptor> interceptors = new ArrayList<>();
 
   private Optional<LogConfig> logging = Optional.empty();
 
@@ -152,6 +155,16 @@ public class AsyncZvenoAIBuilder {
   }
 
   /**
+   * Add a custom OkHttp interceptor to the client.
+   * Interceptors are applied to the OkHttpClient when the client is built.
+   * This can be used for custom request signing, logging, or other request/response modifications.
+   */
+  public AsyncZvenoAIBuilder addInterceptor(Interceptor interceptor) {
+    this.interceptors.add(interceptor);
+    return this;
+  }
+
+  /**
    * Configure logging for the SDK. Silent by default — no log output unless explicitly configured.
    */
   public AsyncZvenoAIBuilder logging(LogConfig logging) {
@@ -177,6 +190,7 @@ public class AsyncZvenoAIBuilder {
     setEnvironment(builder);
     setAuthentication(builder);
     setHttpClient(builder);
+    setInterceptors(builder);
     setTimeouts(builder);
     setRetries(builder);
     setConcurrencyLimit(builder);
@@ -279,6 +293,18 @@ public class AsyncZvenoAIBuilder {
   protected void setHttpClient(ClientOptions.Builder builder) {
     if (this.httpClient != null) {
       builder.httpClient(this.httpClient);
+    }
+  }
+
+  /**
+   * Sets the custom OkHttp interceptors.
+   * Override this method to add or modify custom interceptors.
+   *
+   * @param builder The ClientOptions.Builder to configure
+   */
+  protected void setInterceptors(ClientOptions.Builder builder) {
+    for (Interceptor interceptor : this.interceptors) {
+      builder.addInterceptor(interceptor);
     }
   }
 

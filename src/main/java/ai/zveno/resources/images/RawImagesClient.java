@@ -6,6 +6,7 @@ package ai.zveno.resources.images;
 
 import ai.zveno.core.BodyProperties;
 import ai.zveno.core.ClientOptions;
+import ai.zveno.core.IdempotencyUtils;
 import ai.zveno.core.MediaTypes;
 import ai.zveno.core.ObjectMappers;
 import ai.zveno.core.RequestOptions;
@@ -73,7 +74,7 @@ public class RawImagesClient {
       Request okhttpRequest = new Request.Builder()
         .url(httpUrl.build())
         .method("POST", body)
-        .headers(Headers.of(clientOptions.headers(requestOptions)))
+        .headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(clientOptions.headers(requestOptions), "Idempotency-Key")))
         .addHeader("Content-Type", "application/json")
         .addHeader("Accept", "application/json")
         .build();
@@ -151,7 +152,7 @@ public class RawImagesClient {
         Request okhttpRequest = new Request.Builder()
           .url(httpUrl.build())
           .method("POST", body)
-          .headers(Headers.of(clientOptions.headers(requestOptions)))
+          .headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(clientOptions.headers(requestOptions), "Idempotency-Key")))
           .addHeader("Content-Type", "application/json")
           .addHeader("Accept", "application/json")
           .build();

@@ -6,6 +6,10 @@
 - File download: `files().getContent()`.
 - File upload accepts an expiry (`expiresAfterAnchor`, `expiresAfterSeconds`).
 - `stop` in Responses requests accepts a string or an array of strings; the model catalogue can be filtered by `embeddings`.
+- An error that arrives inside a 200 response of a long non-streaming request is thrown as its usual error class and retried like any other error status. Before, it was a deserialization failure.
+- The default timeout is 10 minutes instead of 60 seconds, so long generations are not cut off.
+- Every POST carries an `Idempotency-Key`, the same one on retries: a retried `videos().create()` returns the first job instead of paying for a second video.
+- `addInterceptor` on the client builder.
 
 ## 0.1.0
 
