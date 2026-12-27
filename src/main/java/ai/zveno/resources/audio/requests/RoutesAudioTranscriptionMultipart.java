@@ -16,6 +16,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import java.lang.Object;
 import java.lang.String;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -36,33 +37,34 @@ public final class RoutesAudioTranscriptionMultipart {
 
   private final Optional<String> temperature;
 
-  private final Optional<String> timestampGranularities;
-
-  private final Optional<String> include;
-
-  private final Optional<String> knownSpeakerNames;
-
-  private final Optional<String> knownSpeakerReferences;
-
   private final Optional<String> chunkingStrategy;
+
+  private final Optional<List<String>> timestampGranularitiesArray;
+
+  private final Optional<List<String>> includeArray;
+
+  private final Optional<List<String>> knownSpeakerNamesArray;
+
+  private final Optional<List<String>> knownSpeakerReferencesArray;
 
   private final Map<String, Object> additionalProperties;
 
   private RoutesAudioTranscriptionMultipart(String model, Optional<String> language,
       Optional<String> prompt, Optional<String> responseFormat, Optional<String> temperature,
-      Optional<String> timestampGranularities, Optional<String> include,
-      Optional<String> knownSpeakerNames, Optional<String> knownSpeakerReferences,
-      Optional<String> chunkingStrategy, Map<String, Object> additionalProperties) {
+      Optional<String> chunkingStrategy, Optional<List<String>> timestampGranularitiesArray,
+      Optional<List<String>> includeArray, Optional<List<String>> knownSpeakerNamesArray,
+      Optional<List<String>> knownSpeakerReferencesArray,
+      Map<String, Object> additionalProperties) {
     this.model = model;
     this.language = language;
     this.prompt = prompt;
     this.responseFormat = responseFormat;
     this.temperature = temperature;
-    this.timestampGranularities = timestampGranularities;
-    this.include = include;
-    this.knownSpeakerNames = knownSpeakerNames;
-    this.knownSpeakerReferences = knownSpeakerReferences;
     this.chunkingStrategy = chunkingStrategy;
+    this.timestampGranularitiesArray = timestampGranularitiesArray;
+    this.includeArray = includeArray;
+    this.knownSpeakerNamesArray = knownSpeakerNamesArray;
+    this.knownSpeakerReferencesArray = knownSpeakerReferencesArray;
     this.additionalProperties = additionalProperties;
   }
 
@@ -112,44 +114,43 @@ public final class RoutesAudioTranscriptionMultipart {
   }
 
   /**
-   * @return Гранулярность временных меток (segment, word)
-   */
-  @JsonProperty("timestamp_granularities")
-  public Optional<String> getTimestampGranularities() {
-    return timestampGranularities;
-  }
-
-  /**
-   * @return Дополнительные данные в ответе (например, logprobs)
-   */
-  @JsonProperty("include")
-  public Optional<String> getInclude() {
-    return include;
-  }
-
-  /**
-   * @return Известные имена говорящих (для диаризации)
-   */
-  @JsonProperty("known_speaker_names")
-  public Optional<String> getKnownSpeakerNames() {
-    return knownSpeakerNames;
-  }
-
-  /**
-   * @return Референсные аудио-сэмплы говорящих (для диаризации), передаются как data URLs.
-   * Принимают те же форматы, что и входной файл: mp3, mp4, mpeg, mpga, m4a, wav, webm.
-   */
-  @JsonProperty("known_speaker_references")
-  public Optional<String> getKnownSpeakerReferences() {
-    return knownSpeakerReferences;
-  }
-
-  /**
    * @return Стратегия разбиения на части (auto или JSON объект)
    */
   @JsonProperty("chunking_strategy")
   public Optional<String> getChunkingStrategy() {
     return chunkingStrategy;
+  }
+
+  /**
+   * @return Гранулярность временных меток: segment, word
+   */
+  @JsonProperty("timestamp_granularities[]")
+  public Optional<List<String>> getTimestampGranularitiesArray() {
+    return timestampGranularitiesArray;
+  }
+
+  /**
+   * @return Дополнительные данные в ответе, например logprobs
+   */
+  @JsonProperty("include[]")
+  public Optional<List<String>> getIncludeArray() {
+    return includeArray;
+  }
+
+  /**
+   * @return Известные имена говорящих (для диаризации)
+   */
+  @JsonProperty("known_speaker_names[]")
+  public Optional<List<String>> getKnownSpeakerNamesArray() {
+    return knownSpeakerNamesArray;
+  }
+
+  /**
+   * @return Аудио-сэмплы говорящих как data URL, в том же порядке, что known_speaker_names
+   */
+  @JsonProperty("known_speaker_references[]")
+  public Optional<List<String>> getKnownSpeakerReferencesArray() {
+    return knownSpeakerReferencesArray;
   }
 
   @java.lang.Override
@@ -164,12 +165,12 @@ public final class RoutesAudioTranscriptionMultipart {
   }
 
   private boolean equalTo(RoutesAudioTranscriptionMultipart other) {
-    return model.equals(other.model) && language.equals(other.language) && prompt.equals(other.prompt) && responseFormat.equals(other.responseFormat) && temperature.equals(other.temperature) && timestampGranularities.equals(other.timestampGranularities) && include.equals(other.include) && knownSpeakerNames.equals(other.knownSpeakerNames) && knownSpeakerReferences.equals(other.knownSpeakerReferences) && chunkingStrategy.equals(other.chunkingStrategy);
+    return model.equals(other.model) && language.equals(other.language) && prompt.equals(other.prompt) && responseFormat.equals(other.responseFormat) && temperature.equals(other.temperature) && chunkingStrategy.equals(other.chunkingStrategy) && timestampGranularitiesArray.equals(other.timestampGranularitiesArray) && includeArray.equals(other.includeArray) && knownSpeakerNamesArray.equals(other.knownSpeakerNamesArray) && knownSpeakerReferencesArray.equals(other.knownSpeakerReferencesArray);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.model, this.language, this.prompt, this.responseFormat, this.temperature, this.timestampGranularities, this.include, this.knownSpeakerNames, this.knownSpeakerReferences, this.chunkingStrategy);
+    return Objects.hash(this.model, this.language, this.prompt, this.responseFormat, this.temperature, this.chunkingStrategy, this.timestampGranularitiesArray, this.includeArray, this.knownSpeakerNamesArray, this.knownSpeakerReferencesArray);
   }
 
   @java.lang.Override
@@ -231,40 +232,39 @@ public final class RoutesAudioTranscriptionMultipart {
     _FinalStage temperature(String temperature);
 
     /**
-     * <p>Гранулярность временных меток (segment, word)</p>
-     */
-    _FinalStage timestampGranularities(Optional<String> timestampGranularities);
-
-    _FinalStage timestampGranularities(String timestampGranularities);
-
-    /**
-     * <p>Дополнительные данные в ответе (например, logprobs)</p>
-     */
-    _FinalStage include(Optional<String> include);
-
-    _FinalStage include(String include);
-
-    /**
-     * <p>Известные имена говорящих (для диаризации)</p>
-     */
-    _FinalStage knownSpeakerNames(Optional<String> knownSpeakerNames);
-
-    _FinalStage knownSpeakerNames(String knownSpeakerNames);
-
-    /**
-     * <p>Референсные аудио-сэмплы говорящих (для диаризации), передаются как data URLs.
-     * Принимают те же форматы, что и входной файл: mp3, mp4, mpeg, mpga, m4a, wav, webm.</p>
-     */
-    _FinalStage knownSpeakerReferences(Optional<String> knownSpeakerReferences);
-
-    _FinalStage knownSpeakerReferences(String knownSpeakerReferences);
-
-    /**
      * <p>Стратегия разбиения на части (auto или JSON объект)</p>
      */
     _FinalStage chunkingStrategy(Optional<String> chunkingStrategy);
 
     _FinalStage chunkingStrategy(String chunkingStrategy);
+
+    /**
+     * <p>Гранулярность временных меток: segment, word</p>
+     */
+    _FinalStage timestampGranularitiesArray(Optional<List<String>> timestampGranularitiesArray);
+
+    _FinalStage timestampGranularitiesArray(List<String> timestampGranularitiesArray);
+
+    /**
+     * <p>Дополнительные данные в ответе, например logprobs</p>
+     */
+    _FinalStage includeArray(Optional<List<String>> includeArray);
+
+    _FinalStage includeArray(List<String> includeArray);
+
+    /**
+     * <p>Известные имена говорящих (для диаризации)</p>
+     */
+    _FinalStage knownSpeakerNamesArray(Optional<List<String>> knownSpeakerNamesArray);
+
+    _FinalStage knownSpeakerNamesArray(List<String> knownSpeakerNamesArray);
+
+    /**
+     * <p>Аудио-сэмплы говорящих как data URL, в том же порядке, что known_speaker_names</p>
+     */
+    _FinalStage knownSpeakerReferencesArray(Optional<List<String>> knownSpeakerReferencesArray);
+
+    _FinalStage knownSpeakerReferencesArray(List<String> knownSpeakerReferencesArray);
   }
 
   @JsonIgnoreProperties(
@@ -273,15 +273,15 @@ public final class RoutesAudioTranscriptionMultipart {
   public static final class Builder implements ModelStage, _FinalStage {
     private String model;
 
+    private Optional<List<String>> knownSpeakerReferencesArray = Optional.empty();
+
+    private Optional<List<String>> knownSpeakerNamesArray = Optional.empty();
+
+    private Optional<List<String>> includeArray = Optional.empty();
+
+    private Optional<List<String>> timestampGranularitiesArray = Optional.empty();
+
     private Optional<String> chunkingStrategy = Optional.empty();
-
-    private Optional<String> knownSpeakerReferences = Optional.empty();
-
-    private Optional<String> knownSpeakerNames = Optional.empty();
-
-    private Optional<String> include = Optional.empty();
-
-    private Optional<String> timestampGranularities = Optional.empty();
 
     private Optional<String> temperature = Optional.empty();
 
@@ -303,11 +303,11 @@ public final class RoutesAudioTranscriptionMultipart {
       prompt(other.getPrompt());
       responseFormat(other.getResponseFormat());
       temperature(other.getTemperature());
-      timestampGranularities(other.getTimestampGranularities());
-      include(other.getInclude());
-      knownSpeakerNames(other.getKnownSpeakerNames());
-      knownSpeakerReferences(other.getKnownSpeakerReferences());
       chunkingStrategy(other.getChunkingStrategy());
+      timestampGranularitiesArray(other.getTimestampGranularitiesArray());
+      includeArray(other.getIncludeArray());
+      knownSpeakerNamesArray(other.getKnownSpeakerNamesArray());
+      knownSpeakerReferencesArray(other.getKnownSpeakerReferencesArray());
       return this;
     }
 
@@ -319,6 +319,100 @@ public final class RoutesAudioTranscriptionMultipart {
     @JsonSetter("model")
     public _FinalStage model(@NotNull String model) {
       this.model = Objects.requireNonNull(model, "model must not be null");
+      return this;
+    }
+
+    /**
+     * <p>Аудио-сэмплы говорящих как data URL, в том же порядке, что known_speaker_names</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage knownSpeakerReferencesArray(List<String> knownSpeakerReferencesArray) {
+      this.knownSpeakerReferencesArray = Optional.ofNullable(knownSpeakerReferencesArray);
+      return this;
+    }
+
+    /**
+     * <p>Аудио-сэмплы говорящих как data URL, в том же порядке, что known_speaker_names</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "known_speaker_references[]",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage knownSpeakerReferencesArray(
+        Optional<List<String>> knownSpeakerReferencesArray) {
+      this.knownSpeakerReferencesArray = knownSpeakerReferencesArray;
+      return this;
+    }
+
+    /**
+     * <p>Известные имена говорящих (для диаризации)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage knownSpeakerNamesArray(List<String> knownSpeakerNamesArray) {
+      this.knownSpeakerNamesArray = Optional.ofNullable(knownSpeakerNamesArray);
+      return this;
+    }
+
+    /**
+     * <p>Известные имена говорящих (для диаризации)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "known_speaker_names[]",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage knownSpeakerNamesArray(Optional<List<String>> knownSpeakerNamesArray) {
+      this.knownSpeakerNamesArray = knownSpeakerNamesArray;
+      return this;
+    }
+
+    /**
+     * <p>Дополнительные данные в ответе, например logprobs</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage includeArray(List<String> includeArray) {
+      this.includeArray = Optional.ofNullable(includeArray);
+      return this;
+    }
+
+    /**
+     * <p>Дополнительные данные в ответе, например logprobs</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "include[]",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage includeArray(Optional<List<String>> includeArray) {
+      this.includeArray = includeArray;
+      return this;
+    }
+
+    /**
+     * <p>Гранулярность временных меток: segment, word</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage timestampGranularitiesArray(List<String> timestampGranularitiesArray) {
+      this.timestampGranularitiesArray = Optional.ofNullable(timestampGranularitiesArray);
+      return this;
+    }
+
+    /**
+     * <p>Гранулярность временных меток: segment, word</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "timestamp_granularities[]",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage timestampGranularitiesArray(
+        Optional<List<String>> timestampGranularitiesArray) {
+      this.timestampGranularitiesArray = timestampGranularitiesArray;
       return this;
     }
 
@@ -342,100 +436,6 @@ public final class RoutesAudioTranscriptionMultipart {
     )
     public _FinalStage chunkingStrategy(Optional<String> chunkingStrategy) {
       this.chunkingStrategy = chunkingStrategy;
-      return this;
-    }
-
-    /**
-     * <p>Референсные аудио-сэмплы говорящих (для диаризации), передаются как data URLs.
-     * Принимают те же форматы, что и входной файл: mp3, mp4, mpeg, mpga, m4a, wav, webm.</p>
-     * @return Reference to {@code this} so that method calls can be chained together.
-     */
-    @java.lang.Override
-    public _FinalStage knownSpeakerReferences(String knownSpeakerReferences) {
-      this.knownSpeakerReferences = Optional.ofNullable(knownSpeakerReferences);
-      return this;
-    }
-
-    /**
-     * <p>Референсные аудио-сэмплы говорящих (для диаризации), передаются как data URLs.
-     * Принимают те же форматы, что и входной файл: mp3, mp4, mpeg, mpga, m4a, wav, webm.</p>
-     */
-    @java.lang.Override
-    @JsonSetter(
-        value = "known_speaker_references",
-        nulls = Nulls.SKIP
-    )
-    public _FinalStage knownSpeakerReferences(Optional<String> knownSpeakerReferences) {
-      this.knownSpeakerReferences = knownSpeakerReferences;
-      return this;
-    }
-
-    /**
-     * <p>Известные имена говорящих (для диаризации)</p>
-     * @return Reference to {@code this} so that method calls can be chained together.
-     */
-    @java.lang.Override
-    public _FinalStage knownSpeakerNames(String knownSpeakerNames) {
-      this.knownSpeakerNames = Optional.ofNullable(knownSpeakerNames);
-      return this;
-    }
-
-    /**
-     * <p>Известные имена говорящих (для диаризации)</p>
-     */
-    @java.lang.Override
-    @JsonSetter(
-        value = "known_speaker_names",
-        nulls = Nulls.SKIP
-    )
-    public _FinalStage knownSpeakerNames(Optional<String> knownSpeakerNames) {
-      this.knownSpeakerNames = knownSpeakerNames;
-      return this;
-    }
-
-    /**
-     * <p>Дополнительные данные в ответе (например, logprobs)</p>
-     * @return Reference to {@code this} so that method calls can be chained together.
-     */
-    @java.lang.Override
-    public _FinalStage include(String include) {
-      this.include = Optional.ofNullable(include);
-      return this;
-    }
-
-    /**
-     * <p>Дополнительные данные в ответе (например, logprobs)</p>
-     */
-    @java.lang.Override
-    @JsonSetter(
-        value = "include",
-        nulls = Nulls.SKIP
-    )
-    public _FinalStage include(Optional<String> include) {
-      this.include = include;
-      return this;
-    }
-
-    /**
-     * <p>Гранулярность временных меток (segment, word)</p>
-     * @return Reference to {@code this} so that method calls can be chained together.
-     */
-    @java.lang.Override
-    public _FinalStage timestampGranularities(String timestampGranularities) {
-      this.timestampGranularities = Optional.ofNullable(timestampGranularities);
-      return this;
-    }
-
-    /**
-     * <p>Гранулярность временных меток (segment, word)</p>
-     */
-    @java.lang.Override
-    @JsonSetter(
-        value = "timestamp_granularities",
-        nulls = Nulls.SKIP
-    )
-    public _FinalStage timestampGranularities(Optional<String> timestampGranularities) {
-      this.timestampGranularities = timestampGranularities;
       return this;
     }
 
@@ -543,12 +543,12 @@ public final class RoutesAudioTranscriptionMultipart {
 
     @java.lang.Override
     public RoutesAudioTranscriptionMultipart build() {
-      return new RoutesAudioTranscriptionMultipart(model, language, prompt, responseFormat, temperature, timestampGranularities, include, knownSpeakerNames, knownSpeakerReferences, chunkingStrategy, additionalProperties);
+      return new RoutesAudioTranscriptionMultipart(model, language, prompt, responseFormat, temperature, chunkingStrategy, timestampGranularitiesArray, includeArray, knownSpeakerNamesArray, knownSpeakerReferencesArray, additionalProperties);
     }
 
     @JsonAnySetter
     private void putAdditionalPropertyFromJson(String key, Object value) {
-      if (key.equalsIgnoreCase("model") || key.equalsIgnoreCase("language") || key.equalsIgnoreCase("prompt") || key.equalsIgnoreCase("response_format") || key.equalsIgnoreCase("temperature") || key.equalsIgnoreCase("timestamp_granularities") || key.equalsIgnoreCase("include") || key.equalsIgnoreCase("known_speaker_names") || key.equalsIgnoreCase("known_speaker_references") || key.equalsIgnoreCase("chunking_strategy")) {
+      if (key.equalsIgnoreCase("model") || key.equalsIgnoreCase("language") || key.equalsIgnoreCase("prompt") || key.equalsIgnoreCase("response_format") || key.equalsIgnoreCase("temperature") || key.equalsIgnoreCase("chunking_strategy") || key.equalsIgnoreCase("timestamp_granularities[]") || key.equalsIgnoreCase("include[]") || key.equalsIgnoreCase("known_speaker_names[]") || key.equalsIgnoreCase("known_speaker_references[]")) {
         return;
       }
       this.additionalProperties.put(key, value);

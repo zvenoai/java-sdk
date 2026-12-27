@@ -1795,6 +1795,190 @@ client.generations().get(
 </details>
 
 ## Images
+<details><summary><code>client.images.generateStream(request) -> Iterable&amp;lt;ImageGenerationStreamEvent&amp;gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.images().generateStream(
+    GenerateImagesStreamRequest
+        .builder()
+        .model("model")
+        .prompt("prompt")
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**model:** `String` — Slug модели в формате vendor/model (например, openai/gpt-image-1).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `String` — Текстовое описание изображения.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**n:** `Optional<Integer>` — Количество изображений. gpt-image/Seedream: 1-10; Gemini image: 1.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**seed:** `Optional<Integer>` — Seed для детерминированной генерации, если поддерживается моделью.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**size:** `Optional<String>` 
+
+Размер «ШxВ» в пикселях, например 1024x640, 1024x1024, 1024x1536, 1536x1024.
+Допустимые размеры определяет image_parameters.size модели: exact — размер в подтверждённых границах, enum — значение из списка.
+Специальные литералы вроде "auto" допустимы только при наличии в values.
+Для моделей с exact/enum size сочетание size с resolution или aspect_ratio даёт 400.
+Некоторые модели округляют размер до ближайшего поддерживаемого; учитывайте image_parameters выбранной модели и транспорта.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**aspectRatio:** `Optional<String>` 
+
+Соотношение сторон, например 1:1, 16:9, 9:16, 21:9; допустимые значения — в image_parameters.aspect_ratio модели.
+Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**resolution:** `Optional<String>` 
+
+Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
+Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**quality:** `Optional<ImageQuality>` — Качество рендера.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**background:** `Optional<ImageBackground>` — Фон изображения.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**outputFormat:** `Optional<ImageOutputFormat>` — Формат результата.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**outputCompression:** `Optional<Integer>` — Уровень сжатия для lossy форматов (0-100).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**moderation:** `Optional<ImageModeration>` — Уровень модерации.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inputReferences:** `Optional<List<ImageInputReference>>` — Reference images: URL/data URL string или объект {url}.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stream:** `Boolean` — true → SSE stream image_generation.* events.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**provider:** `Optional<ProviderPreferences>` — Provider preferences for routing, including provider.options passthrough.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.images.generate(request) -> ImageGenerationResponse</code></summary>
 <dl>
 <dd>
@@ -1822,8 +2006,8 @@ client.generations().get(
 <dd>
 
 ```java
-client.images().generate(
-    ImageGenerationRequest
+client.images().generateStream(
+    GenerateImagesStreamRequest
         .builder()
         .model("model")
         .prompt("prompt")
@@ -1843,7 +2027,131 @@ client.images().generate(
 <dl>
 <dd>
 
-**request:** `ImageGenerationRequest` 
+**model:** `String` — Slug модели в формате vendor/model (например, openai/gpt-image-1).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `String` — Текстовое описание изображения.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**n:** `Optional<Integer>` — Количество изображений. gpt-image/Seedream: 1-10; Gemini image: 1.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**seed:** `Optional<Integer>` — Seed для детерминированной генерации, если поддерживается моделью.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**size:** `Optional<String>` 
+
+Размер «ШxВ» в пикселях, например 1024x640, 1024x1024, 1024x1536, 1536x1024.
+Допустимые размеры определяет image_parameters.size модели: exact — размер в подтверждённых границах, enum — значение из списка.
+Специальные литералы вроде "auto" допустимы только при наличии в values.
+Для моделей с exact/enum size сочетание size с resolution или aspect_ratio даёт 400.
+Некоторые модели округляют размер до ближайшего поддерживаемого; учитывайте image_parameters выбранной модели и транспорта.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**aspectRatio:** `Optional<String>` 
+
+Соотношение сторон, например 1:1, 16:9, 9:16, 21:9; допустимые значения — в image_parameters.aspect_ratio модели.
+Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**resolution:** `Optional<String>` 
+
+Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
+Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**quality:** `Optional<ImageQuality>` — Качество рендера.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**background:** `Optional<ImageBackground>` — Фон изображения.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**outputFormat:** `Optional<ImageOutputFormat>` — Формат результата.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**outputCompression:** `Optional<Integer>` — Уровень сжатия для lossy форматов (0-100).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**moderation:** `Optional<ImageModeration>` — Уровень модерации.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inputReferences:** `Optional<List<ImageInputReference>>` — Reference images: URL/data URL string или объект {url}.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stream:** `Boolean` — true → SSE stream image_generation.* events.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**provider:** `Optional<ProviderPreferences>` — Provider preferences for routing, including provider.options passthrough.
     
 </dd>
 </dl>
@@ -1905,7 +2213,131 @@ client.images().createGeneration(
 <dl>
 <dd>
 
-**request:** `ImageGenerationRequest` 
+**model:** `String` — Slug модели в формате vendor/model (например, openai/gpt-image-1).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `String` — Текстовое описание изображения.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**n:** `Optional<Integer>` — Количество изображений. gpt-image/Seedream: 1-10; Gemini image: 1.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**seed:** `Optional<Integer>` — Seed для детерминированной генерации, если поддерживается моделью.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**size:** `Optional<String>` 
+
+Размер «ШxВ» в пикселях, например 1024x640, 1024x1024, 1024x1536, 1536x1024.
+Допустимые размеры определяет image_parameters.size модели: exact — размер в подтверждённых границах, enum — значение из списка.
+Специальные литералы вроде "auto" допустимы только при наличии в values.
+Для моделей с exact/enum size сочетание size с resolution или aspect_ratio даёт 400.
+Некоторые модели округляют размер до ближайшего поддерживаемого; учитывайте image_parameters выбранной модели и транспорта.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**aspectRatio:** `Optional<String>` 
+
+Соотношение сторон, например 1:1, 16:9, 9:16, 21:9; допустимые значения — в image_parameters.aspect_ratio модели.
+Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**resolution:** `Optional<String>` 
+
+Уровень разрешения, например 1K, 2K, 4K, только если он перечислен в image_parameters.resolution модели.
+Для моделей с exact/enum size нельзя сочетать с size: такой запрос даёт 400.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**quality:** `Optional<ImageQuality>` — Качество рендера.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**background:** `Optional<ImageBackground>` — Фон изображения.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**outputFormat:** `Optional<ImageOutputFormat>` — Формат результата.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**outputCompression:** `Optional<Integer>` — Уровень сжатия для lossy форматов (0-100).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**moderation:** `Optional<ImageModeration>` — Уровень модерации.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**inputReferences:** `Optional<List<ImageInputReference>>` — Reference images: URL/data URL string или объект {url}.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stream:** `Optional<Boolean>` — true → SSE stream image_generation.* events.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**provider:** `Optional<ProviderPreferences>` — Provider preferences for routing, including provider.options passthrough.
     
 </dd>
 </dl>

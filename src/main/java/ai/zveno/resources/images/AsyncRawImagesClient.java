@@ -10,7 +10,9 @@ import ai.zveno.core.IdempotencyUtils;
 import ai.zveno.core.MediaTypes;
 import ai.zveno.core.ObjectMappers;
 import ai.zveno.core.RequestOptions;
+import ai.zveno.core.ResponseBodyReader;
 import ai.zveno.core.RetryInterceptor;
+import ai.zveno.core.Stream;
 import ai.zveno.core.ZvenoAIApiException;
 import ai.zveno.core.ZvenoAIException;
 import ai.zveno.core.ZvenoAIHttpResponse;
@@ -23,15 +25,20 @@ import ai.zveno.errors.PaymentRequiredError;
 import ai.zveno.errors.ServiceUnavailableError;
 import ai.zveno.errors.TooManyRequestsError;
 import ai.zveno.errors.UnauthorizedError;
+import ai.zveno.resources.images.requests.GenerateImagesRequest;
+import ai.zveno.resources.images.requests.GenerateImagesStreamRequest;
+import ai.zveno.resources.images.requests.ImageGenerationRequest;
 import ai.zveno.types.ErrorResponse;
-import ai.zveno.types.ImageGenerationRequest;
 import ai.zveno.types.ImageGenerationResponse;
+import ai.zveno.types.ImageGenerationStreamEvent;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.IOException;
+import java.lang.Iterable;
 import java.lang.Object;
 import java.lang.Override;
 import java.lang.String;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import okhttp3.Call;
 import okhttp3.Callback;
 import okhttp3.Headers;
@@ -53,16 +60,16 @@ public class AsyncRawImagesClient {
   /**
    * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
    */
-  public CompletableFuture<ZvenoAIHttpResponse<ImageGenerationResponse>> generate(
-      ImageGenerationRequest request) {
-    return generate(request,null);
+  public CompletableFuture<ZvenoAIHttpResponse<Iterable<ImageGenerationStreamEvent>>> generateStream(
+      GenerateImagesStreamRequest request) {
+    return generateStream(request,null);
   }
 
   /**
    * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
    */
-  public CompletableFuture<ZvenoAIHttpResponse<ImageGenerationResponse>> generate(
-      ImageGenerationRequest request, RequestOptions requestOptions) {
+  public CompletableFuture<ZvenoAIHttpResponse<Iterable<ImageGenerationStreamEvent>>> generateStream(
+      GenerateImagesStreamRequest request, RequestOptions requestOptions) {
     HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
       .addPathSegments("v1/images");if (requestOptions != null) {
@@ -82,7 +89,6 @@ public class AsyncRawImagesClient {
         .method("POST", body)
         .headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(clientOptions.headers(requestOptions), "Idempotency-Key")))
         .addHeader("Content-Type", "application/json")
-        .addHeader("Accept", "application/json")
         .build();
       OkHttpClient client = clientOptions.httpClient();
       if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
@@ -91,17 +97,19 @@ public class AsyncRawImagesClient {
       if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
         okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
       }
-      CompletableFuture<ZvenoAIHttpResponse<ImageGenerationResponse>> future = new CompletableFuture<>();
+      client = client.newBuilder().callTimeout(0, TimeUnit.SECONDS).build();
+      CompletableFuture<ZvenoAIHttpResponse<Iterable<ImageGenerationStreamEvent>>> future = new CompletableFuture<>();
       RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
       okhttpCall.enqueue(new Callback() {
         @Override
         public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
-          try (ResponseBody responseBody = response.body()) {
-            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+          try {
+            ResponseBody responseBody = response.body();
             if (response.isSuccessful()) {
-              future.complete(new ZvenoAIHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ImageGenerationResponse.class), response));
+              future.complete(new ZvenoAIHttpResponse<>(Stream.fromSse(ImageGenerationStreamEvent.class, new ResponseBodyReader(response), "[DONE]"), response));
               return;
             }
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
             try {
               switch (response.code()) {
                 case 400:future.completeExceptionally(new BadRequestError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
@@ -153,25 +161,21 @@ public class AsyncRawImagesClient {
     }
 
     /**
-     * Тот же запрос, что <code>POST /v1/images</code>, по пути OpenAI Images API: сюда шлёт
-     * <code>client.images.generate()</code> из OpenAI SDK при <code>base_url: &quot;https://api.zveno.ai/v1&quot;</code>.
-     * Тело, ответы и списание совпадают с <code>POST /v1/images</code>.
+     * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
      */
-    public CompletableFuture<ZvenoAIHttpResponse<ImageGenerationResponse>> createGeneration(
-        ImageGenerationRequest request) {
-      return createGeneration(request,null);
+    public CompletableFuture<ZvenoAIHttpResponse<ImageGenerationResponse>> generate(
+        GenerateImagesRequest request) {
+      return generate(request,null);
     }
 
     /**
-     * Тот же запрос, что <code>POST /v1/images</code>, по пути OpenAI Images API: сюда шлёт
-     * <code>client.images.generate()</code> из OpenAI SDK при <code>base_url: &quot;https://api.zveno.ai/v1&quot;</code>.
-     * Тело, ответы и списание совпадают с <code>POST /v1/images</code>.
+     * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
      */
-    public CompletableFuture<ZvenoAIHttpResponse<ImageGenerationResponse>> createGeneration(
-        ImageGenerationRequest request, RequestOptions requestOptions) {
+    public CompletableFuture<ZvenoAIHttpResponse<ImageGenerationResponse>> generate(
+        GenerateImagesRequest request, RequestOptions requestOptions) {
       HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
-        .addPathSegments("v1/images/generations");if (requestOptions != null) {
+        .addPathSegments("v1/images");if (requestOptions != null) {
           requestOptions.getQueryParameters().forEach((_key, _value) -> {
             httpUrl.addQueryParameter(_key, _value);
           } );
@@ -257,4 +261,110 @@ public class AsyncRawImagesClient {
         });
         return future;
       }
-    }
+
+      /**
+       * Тот же запрос, что <code>POST /v1/images</code>, по пути OpenAI Images API: сюда шлёт
+       * <code>client.images.generate()</code> из OpenAI SDK при <code>base_url: &quot;https://api.zveno.ai/v1&quot;</code>.
+       * Тело, ответы и списание совпадают с <code>POST /v1/images</code>.
+       */
+      public CompletableFuture<ZvenoAIHttpResponse<ImageGenerationResponse>> createGeneration(
+          ImageGenerationRequest request) {
+        return createGeneration(request,null);
+      }
+
+      /**
+       * Тот же запрос, что <code>POST /v1/images</code>, по пути OpenAI Images API: сюда шлёт
+       * <code>client.images.generate()</code> из OpenAI SDK при <code>base_url: &quot;https://api.zveno.ai/v1&quot;</code>.
+       * Тело, ответы и списание совпадают с <code>POST /v1/images</code>.
+       */
+      public CompletableFuture<ZvenoAIHttpResponse<ImageGenerationResponse>> createGeneration(
+          ImageGenerationRequest request, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
+
+          .addPathSegments("v1/images/generations");if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+              httpUrl.addQueryParameter(_key, _value);
+            } );
+          }
+          RequestBody body;
+          try {
+            body = RequestBody.create(ObjectMappers.JSON_MAPPER.writeValueAsBytes(BodyProperties.merge(request, requestOptions != null ? requestOptions.getBodyProperties() : null)), MediaTypes.APPLICATION_JSON);
+          }
+          catch(JsonProcessingException e) {
+            throw new ZvenoAIException("Failed to serialize request", e);
+          }
+          Request okhttpRequest = new Request.Builder()
+            .url(httpUrl.build())
+            .method("POST", body)
+            .headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(clientOptions.headers(requestOptions), "Idempotency-Key")))
+            .addHeader("Content-Type", "application/json")
+            .addHeader("Accept", "application/json")
+            .build();
+          OkHttpClient client = clientOptions.httpClient();
+          if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+          }
+          if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
+          }
+          CompletableFuture<ZvenoAIHttpResponse<ImageGenerationResponse>> future = new CompletableFuture<>();
+          RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
+          okhttpCall.enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+              try (ResponseBody responseBody = response.body()) {
+                String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                if (response.isSuccessful()) {
+                  future.complete(new ZvenoAIHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ImageGenerationResponse.class), response));
+                  return;
+                }
+                try {
+                  switch (response.code()) {
+                    case 400:future.completeExceptionally(new BadRequestError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                    return;
+                    case 401:future.completeExceptionally(new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                    return;
+                    case 402:future.completeExceptionally(new PaymentRequiredError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response));
+                    return;
+                    case 403:future.completeExceptionally(new ForbiddenError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                    return;
+                    case 404:future.completeExceptionally(new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                    return;
+                    case 429:future.completeExceptionally(new TooManyRequestsError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                    return;
+                    case 500:future.completeExceptionally(new InternalServerError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorResponse.class), response));
+                    return;
+                    case 502:future.completeExceptionally(new BadGatewayError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                    return;
+                    case 503:future.completeExceptionally(new ServiceUnavailableError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                    return;
+                  }
+                }
+                catch (JsonProcessingException ignored) {
+                  // unable to map error response, throwing generic error
+                }
+                Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                future.completeExceptionally(new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response));
+                return;
+              }
+              catch (JsonProcessingException e) {
+                future.completeExceptionally(new ZvenoAIException("Failed to deserialize response: " + e.getMessage(), e));
+              }
+              catch (IOException e) {
+                future.completeExceptionally(new ZvenoAIException("Network error executing HTTP request", e));
+              }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+              future.completeExceptionally(new ZvenoAIException("Network error executing HTTP request", e));
+            }
+          });
+          future.whenComplete((result_, throwable_) -> {
+            if (future.isCancelled()) {
+              okhttpCall.cancel();
+            }
+          });
+          return future;
+        }
+      }

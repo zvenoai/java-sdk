@@ -117,20 +117,28 @@ public class AsyncRawAudioClient {
         if (request.getTemperature().isPresent()) {
           multipartBodyBuilder.addFormDataPart("temperature", request.getTemperature().get());
         }
-        if (request.getTimestampGranularities().isPresent()) {
-          multipartBodyBuilder.addFormDataPart("timestamp_granularities", request.getTimestampGranularities().get());
-        }
-        if (request.getInclude().isPresent()) {
-          multipartBodyBuilder.addFormDataPart("include", request.getInclude().get());
-        }
-        if (request.getKnownSpeakerNames().isPresent()) {
-          multipartBodyBuilder.addFormDataPart("known_speaker_names", request.getKnownSpeakerNames().get());
-        }
-        if (request.getKnownSpeakerReferences().isPresent()) {
-          multipartBodyBuilder.addFormDataPart("known_speaker_references", request.getKnownSpeakerReferences().get());
-        }
         if (request.getChunkingStrategy().isPresent()) {
           multipartBodyBuilder.addFormDataPart("chunking_strategy", request.getChunkingStrategy().get());
+        }
+        if (request.getTimestampGranularitiesArray().isPresent()) {
+          request.getTimestampGranularitiesArray().get().forEach(item -> {
+                multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+              });
+        }
+        if (request.getIncludeArray().isPresent()) {
+          request.getIncludeArray().get().forEach(item -> {
+                multipartBodyBuilder.addFormDataPart("include[]", String.valueOf(item));
+              });
+        }
+        if (request.getKnownSpeakerNamesArray().isPresent()) {
+          request.getKnownSpeakerNamesArray().get().forEach(item -> {
+                multipartBodyBuilder.addFormDataPart("known_speaker_names[]", String.valueOf(item));
+              });
+        }
+        if (request.getKnownSpeakerReferencesArray().isPresent()) {
+          request.getKnownSpeakerReferencesArray().get().forEach(item -> {
+                multipartBodyBuilder.addFormDataPart("known_speaker_references[]", String.valueOf(item));
+              });
         }
       }
       catch(Exception e) {
@@ -215,20 +223,28 @@ public class AsyncRawAudioClient {
           if (request.getTemperature().isPresent()) {
             multipartBodyBuilder.addFormDataPart("temperature", request.getTemperature().get());
           }
-          if (request.getTimestampGranularities().isPresent()) {
-            multipartBodyBuilder.addFormDataPart("timestamp_granularities", request.getTimestampGranularities().get());
-          }
-          if (request.getInclude().isPresent()) {
-            multipartBodyBuilder.addFormDataPart("include", request.getInclude().get());
-          }
-          if (request.getKnownSpeakerNames().isPresent()) {
-            multipartBodyBuilder.addFormDataPart("known_speaker_names", request.getKnownSpeakerNames().get());
-          }
-          if (request.getKnownSpeakerReferences().isPresent()) {
-            multipartBodyBuilder.addFormDataPart("known_speaker_references", request.getKnownSpeakerReferences().get());
-          }
           if (request.getChunkingStrategy().isPresent()) {
             multipartBodyBuilder.addFormDataPart("chunking_strategy", request.getChunkingStrategy().get());
+          }
+          if (request.getTimestampGranularitiesArray().isPresent()) {
+            request.getTimestampGranularitiesArray().get().forEach(item -> {
+                  multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                });
+          }
+          if (request.getIncludeArray().isPresent()) {
+            request.getIncludeArray().get().forEach(item -> {
+                  multipartBodyBuilder.addFormDataPart("include[]", String.valueOf(item));
+                });
+          }
+          if (request.getKnownSpeakerNamesArray().isPresent()) {
+            request.getKnownSpeakerNamesArray().get().forEach(item -> {
+                  multipartBodyBuilder.addFormDataPart("known_speaker_names[]", String.valueOf(item));
+                });
+          }
+          if (request.getKnownSpeakerReferencesArray().isPresent()) {
+            request.getKnownSpeakerReferencesArray().get().forEach(item -> {
+                  multipartBodyBuilder.addFormDataPart("known_speaker_references[]", String.valueOf(item));
+                });
           }
         }
         catch(Exception e) {
@@ -308,20 +324,28 @@ public class AsyncRawAudioClient {
             if (request.getTemperature().isPresent()) {
               multipartBodyBuilder.addFormDataPart("temperature", request.getTemperature().get());
             }
-            if (request.getTimestampGranularities().isPresent()) {
-              multipartBodyBuilder.addFormDataPart("timestamp_granularities", request.getTimestampGranularities().get());
-            }
-            if (request.getInclude().isPresent()) {
-              multipartBodyBuilder.addFormDataPart("include", request.getInclude().get());
-            }
-            if (request.getKnownSpeakerNames().isPresent()) {
-              multipartBodyBuilder.addFormDataPart("known_speaker_names", request.getKnownSpeakerNames().get());
-            }
-            if (request.getKnownSpeakerReferences().isPresent()) {
-              multipartBodyBuilder.addFormDataPart("known_speaker_references", request.getKnownSpeakerReferences().get());
-            }
             if (request.getChunkingStrategy().isPresent()) {
               multipartBodyBuilder.addFormDataPart("chunking_strategy", request.getChunkingStrategy().get());
+            }
+            if (request.getTimestampGranularitiesArray().isPresent()) {
+              request.getTimestampGranularitiesArray().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                  });
+            }
+            if (request.getIncludeArray().isPresent()) {
+              request.getIncludeArray().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("include[]", String.valueOf(item));
+                  });
+            }
+            if (request.getKnownSpeakerNamesArray().isPresent()) {
+              request.getKnownSpeakerNamesArray().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("known_speaker_names[]", String.valueOf(item));
+                  });
+            }
+            if (request.getKnownSpeakerReferencesArray().isPresent()) {
+              request.getKnownSpeakerReferencesArray().get().forEach(item -> {
+                    multipartBodyBuilder.addFormDataPart("known_speaker_references[]", String.valueOf(item));
+                  });
             }
           }
           catch(Exception e) {
@@ -406,20 +430,28 @@ public class AsyncRawAudioClient {
               if (request.getTemperature().isPresent()) {
                 multipartBodyBuilder.addFormDataPart("temperature", request.getTemperature().get());
               }
-              if (request.getTimestampGranularities().isPresent()) {
-                multipartBodyBuilder.addFormDataPart("timestamp_granularities", request.getTimestampGranularities().get());
-              }
-              if (request.getInclude().isPresent()) {
-                multipartBodyBuilder.addFormDataPart("include", request.getInclude().get());
-              }
-              if (request.getKnownSpeakerNames().isPresent()) {
-                multipartBodyBuilder.addFormDataPart("known_speaker_names", request.getKnownSpeakerNames().get());
-              }
-              if (request.getKnownSpeakerReferences().isPresent()) {
-                multipartBodyBuilder.addFormDataPart("known_speaker_references", request.getKnownSpeakerReferences().get());
-              }
               if (request.getChunkingStrategy().isPresent()) {
                 multipartBodyBuilder.addFormDataPart("chunking_strategy", request.getChunkingStrategy().get());
+              }
+              if (request.getTimestampGranularitiesArray().isPresent()) {
+                request.getTimestampGranularitiesArray().get().forEach(item -> {
+                      multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                    });
+              }
+              if (request.getIncludeArray().isPresent()) {
+                request.getIncludeArray().get().forEach(item -> {
+                      multipartBodyBuilder.addFormDataPart("include[]", String.valueOf(item));
+                    });
+              }
+              if (request.getKnownSpeakerNamesArray().isPresent()) {
+                request.getKnownSpeakerNamesArray().get().forEach(item -> {
+                      multipartBodyBuilder.addFormDataPart("known_speaker_names[]", String.valueOf(item));
+                    });
+              }
+              if (request.getKnownSpeakerReferencesArray().isPresent()) {
+                request.getKnownSpeakerReferencesArray().get().forEach(item -> {
+                      multipartBodyBuilder.addFormDataPart("known_speaker_references[]", String.valueOf(item));
+                    });
               }
             }
             catch(Exception e) {
@@ -510,20 +542,28 @@ public class AsyncRawAudioClient {
                 if (request.getTemperature().isPresent()) {
                   multipartBodyBuilder.addFormDataPart("temperature", request.getTemperature().get());
                 }
-                if (request.getTimestampGranularities().isPresent()) {
-                  multipartBodyBuilder.addFormDataPart("timestamp_granularities", request.getTimestampGranularities().get());
-                }
-                if (request.getInclude().isPresent()) {
-                  multipartBodyBuilder.addFormDataPart("include", request.getInclude().get());
-                }
-                if (request.getKnownSpeakerNames().isPresent()) {
-                  multipartBodyBuilder.addFormDataPart("known_speaker_names", request.getKnownSpeakerNames().get());
-                }
-                if (request.getKnownSpeakerReferences().isPresent()) {
-                  multipartBodyBuilder.addFormDataPart("known_speaker_references", request.getKnownSpeakerReferences().get());
-                }
                 if (request.getChunkingStrategy().isPresent()) {
                   multipartBodyBuilder.addFormDataPart("chunking_strategy", request.getChunkingStrategy().get());
+                }
+                if (request.getTimestampGranularitiesArray().isPresent()) {
+                  request.getTimestampGranularitiesArray().get().forEach(item -> {
+                        multipartBodyBuilder.addFormDataPart("timestamp_granularities[]", String.valueOf(item));
+                      });
+                }
+                if (request.getIncludeArray().isPresent()) {
+                  request.getIncludeArray().get().forEach(item -> {
+                        multipartBodyBuilder.addFormDataPart("include[]", String.valueOf(item));
+                      });
+                }
+                if (request.getKnownSpeakerNamesArray().isPresent()) {
+                  request.getKnownSpeakerNamesArray().get().forEach(item -> {
+                        multipartBodyBuilder.addFormDataPart("known_speaker_names[]", String.valueOf(item));
+                      });
+                }
+                if (request.getKnownSpeakerReferencesArray().isPresent()) {
+                  request.getKnownSpeakerReferencesArray().get().forEach(item -> {
+                        multipartBodyBuilder.addFormDataPart("known_speaker_references[]", String.valueOf(item));
+                      });
                 }
               }
               catch(Exception e) {

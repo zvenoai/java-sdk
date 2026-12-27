@@ -9,6 +9,9 @@
 - An error that arrives inside a 200 response of a long non-streaming request is thrown as its usual error class and retried like any other error status. Before, it was a deserialization failure.
 - The default timeout is 10 minutes instead of 60 seconds, so long generations are not cut off.
 - Every POST carries an `Idempotency-Key`, the same one on retries: a retried `videos().create()` returns the first job instead of paying for a second video.
+- `audio().transcribe()`: `timestampGranularitiesArray`, `includeArray`, `knownSpeakerNamesArray` and `knownSpeakerReferencesArray` are lists and take effect. They replace single-string parameters that were sent under names the API does not read.
+- `images().generateStream()`: image streaming with typed events: partial images, the finished image and an error.
+- Transcription `usage.seconds` accepts fractions of a second.
 - `addInterceptor` on the client builder.
 
 ## 0.1.0
