@@ -17,6 +17,7 @@
 - Responses stream events are typed with `item_id`, `text`, `refusal`, `arguments`, `annotation`, `code` and `message`; output items with `encrypted_content`. `truncation` accepts `"auto"` and `"disabled"`.
 - Model providers list `routes`: the vendors behind a provider with their prices. The `endpoints` field is gone, the API never filled it. Responses results carry `service_tier`, `reasoning`, `text`, `tool_choice`, `parallel_tool_calls` and `truncation`.
 - Requests name the SDK and its version in `User-Agent`; your own value is kept.
+- `null` in a required field of a response no longer fails the call after the request has been paid for.
 
 ## 0.1.0
 

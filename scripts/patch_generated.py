@@ -62,10 +62,27 @@ if version is None:
     sys.exit("core/ClientOptions.java: SDK version not found")
 replace(
     "core/ClientOptions.java",
-    "    this.headers = new HashMap<>();\n    this.headers.putAll(headers);\n",
-    "    this.headers = new HashMap<>();\n    this.headers.putAll(headers);\n"
-    '    if (headers.keySet().stream().noneMatch("User-Agent"::equalsIgnoreCase)) {\n'
-    f'      this.headers.put("User-Agent", "zvenoai-java/{version[1]}");\n'
+    "      values.putAll(requestOptions.getHeaders());\n    }\n",
+    "      values.putAll(requestOptions.getHeaders());\n    }\n"
+    '    if (values.keySet().stream().noneMatch("User-Agent"::equalsIgnoreCase)) {\n'
+    f'      values.put("User-Agent", "zvenoai-java/{version[1]}");\n'
     "    }\n",
+    1,
+)
+
+# null в обязательном поле ронял разбор ответа, за который уже заплачено; пропущенное
+# поле при этом проходило. Обращаемся с null так же, как с пропуском.
+replace(
+    "core/ObjectMappers.java",
+    "    .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)\n",
+    "    .setDefaultSetterInfo(JsonSetter.Value.forValueNulls(Nulls.SKIP))\n"
+    "    .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)\n",
+    1,
+)
+replace(
+    "core/ObjectMappers.java",
+    "import com.fasterxml.jackson.databind.DeserializationFeature;\n",
+    "import com.fasterxml.jackson.annotation.JsonSetter;\nimport com.fasterxml.jackson.annotation.Nulls;\n"
+    "import com.fasterxml.jackson.databind.DeserializationFeature;\n",
     1,
 )
