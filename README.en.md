@@ -56,16 +56,20 @@ Models are always named `vendor/model`. List them with `client.models().list()` 
 ### Streaming
 
 ```java
-for (var chunk : client.chat().sendStream(SendChatStreamRequest.builder()
+try (var stream = client.chat().sendStream(SendChatStreamRequest.builder()
     .model("deepseek/deepseek-v4.1-flash")
     .messages(messages)
     .build())) {
-  chunk.getError().ifPresent(e -> { throw new RuntimeException("stream failed: " + e.getMessage()); });
-  if (!chunk.getChoices().isEmpty()) {
-    System.out.print(chunk.getChoices().get(0).getDelta().getContent().orElse(""));
+  for (var chunk : stream) {
+    chunk.getError().ifPresent(e -> { throw new RuntimeException("stream failed: " + e.getMessage()); });
+    if (!chunk.getChoices().isEmpty()) {
+      System.out.print(chunk.getChoices().get(0).getDelta().getContent().orElse(""));
+    }
   }
 }
 ```
+
+Leaving the loop early does not close the connection, so open the stream in `try`: leaving the block closes it.
 
 If an error happens mid-stream, the HTTP status is already 200: it arrives as the last chunk with `finish_reason: "error"` and `chunk.getError()`. Check it, or a cut-off answer looks like a success.
 

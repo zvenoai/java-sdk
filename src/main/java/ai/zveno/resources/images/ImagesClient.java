@@ -4,6 +4,7 @@
 
 package ai.zveno.resources.images;
 
+import ai.zveno.core.Stream;
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.RequestOptions;
 import ai.zveno.resources.images.requests.GenerateImagesRequest;
@@ -11,7 +12,6 @@ import ai.zveno.resources.images.requests.GenerateImagesStreamRequest;
 import ai.zveno.resources.images.requests.ImageGenerationRequest;
 import ai.zveno.types.ImageGenerationResponse;
 import ai.zveno.types.ImageGenerationStreamEvent;
-import java.lang.Iterable;
 
 public class ImagesClient {
   protected final ClientOptions clientOptions;
@@ -33,14 +33,14 @@ public class ImagesClient {
   /**
    * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
    */
-  public Iterable<ImageGenerationStreamEvent> generateStream(GenerateImagesStreamRequest request) {
+  public Stream<ImageGenerationStreamEvent> generateStream(GenerateImagesStreamRequest request) {
     return this.rawClient.generateStream(request).body();
   }
 
   /**
    * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
    */
-  public Iterable<ImageGenerationStreamEvent> generateStream(GenerateImagesStreamRequest request,
+  public Stream<ImageGenerationStreamEvent> generateStream(GenerateImagesStreamRequest request,
       RequestOptions requestOptions) {
     return this.rawClient.generateStream(request, requestOptions).body();
   }

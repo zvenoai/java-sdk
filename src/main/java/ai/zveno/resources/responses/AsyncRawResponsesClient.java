@@ -32,7 +32,6 @@ import ai.zveno.types.ResponsesResponse;
 import ai.zveno.types.ResponsesStreamEvent;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.IOException;
-import java.lang.Iterable;
 import java.lang.Object;
 import java.lang.Override;
 import java.lang.String;
@@ -79,7 +78,7 @@ public class AsyncRawResponsesClient {
    * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
    * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
    */
-  public CompletableFuture<ZvenoAIHttpResponse<Iterable<ResponsesStreamEvent>>> sendStream(
+  public CompletableFuture<ZvenoAIHttpResponse<Stream<ResponsesStreamEvent>>> sendStream(
       SendResponsesStreamRequest request) {
     return sendStream(request,null);
   }
@@ -107,7 +106,7 @@ public class AsyncRawResponsesClient {
    * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
    * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
    */
-  public CompletableFuture<ZvenoAIHttpResponse<Iterable<ResponsesStreamEvent>>> sendStream(
+  public CompletableFuture<ZvenoAIHttpResponse<Stream<ResponsesStreamEvent>>> sendStream(
       SendResponsesStreamRequest request, RequestOptions requestOptions) {
     HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
@@ -137,7 +136,7 @@ public class AsyncRawResponsesClient {
         okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
       }
       client = client.newBuilder().callTimeout(0, TimeUnit.SECONDS).build();
-      CompletableFuture<ZvenoAIHttpResponse<Iterable<ResponsesStreamEvent>>> future = new CompletableFuture<>();
+      CompletableFuture<ZvenoAIHttpResponse<Stream<ResponsesStreamEvent>>> future = new CompletableFuture<>();
       RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
       okhttpCall.enqueue(new Callback() {
         @Override

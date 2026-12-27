@@ -122,3 +122,18 @@ replace(
     "    .addHandler(new Base64EmbeddingHandler())\n    .setDefaultSetterInfo(",
     1,
 )
+
+# Стрим отдавался как Iterable без close(): после break закрыть соединение было нечем.
+# Конкретный тип остаётся Iterable и работает в try-with-resources.
+typed = 0
+for file in sorted((SRC / "resources").rglob("*Client.java")):
+    text, found = re.subn(r"\bIterable<", "Stream<", file.read_text())
+    if not found:
+        continue
+    text = text.replace("import java.lang.Iterable;\n", "")
+    if "import ai.zveno.core.Stream;\n" not in text:
+        text = re.sub(r"^import ", "import ai.zveno.core.Stream;\nimport ", text, count=1, flags=re.M)
+    file.write_text(text)
+    typed += found
+if typed == 0:
+    sys.exit("streaming methods: Iterable not found")

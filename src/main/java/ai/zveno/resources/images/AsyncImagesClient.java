@@ -4,6 +4,7 @@
 
 package ai.zveno.resources.images;
 
+import ai.zveno.core.Stream;
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.RequestOptions;
 import ai.zveno.core.ZvenoAIHttpResponse;
@@ -12,7 +13,6 @@ import ai.zveno.resources.images.requests.GenerateImagesStreamRequest;
 import ai.zveno.resources.images.requests.ImageGenerationRequest;
 import ai.zveno.types.ImageGenerationResponse;
 import ai.zveno.types.ImageGenerationStreamEvent;
-import java.lang.Iterable;
 import java.util.concurrent.CompletableFuture;
 
 public class AsyncImagesClient {
@@ -35,10 +35,10 @@ public class AsyncImagesClient {
   /**
    * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
    */
-  public CompletableFuture<Iterable<ImageGenerationStreamEvent>> generateStream(
+  public CompletableFuture<Stream<ImageGenerationStreamEvent>> generateStream(
       GenerateImagesStreamRequest request) {
-    CompletableFuture<ZvenoAIHttpResponse<Iterable<ImageGenerationStreamEvent>>> rawFuture = this.rawClient.generateStream(request);
-    CompletableFuture<Iterable<ImageGenerationStreamEvent>> future = rawFuture.thenApply(response -> response.body());
+    CompletableFuture<ZvenoAIHttpResponse<Stream<ImageGenerationStreamEvent>>> rawFuture = this.rawClient.generateStream(request);
+    CompletableFuture<Stream<ImageGenerationStreamEvent>> future = rawFuture.thenApply(response -> response.body());
     future.whenComplete((result_, throwable_) -> {
       if (future.isCancelled()) {
         rawFuture.cancel(true);
@@ -50,10 +50,10 @@ public class AsyncImagesClient {
   /**
    * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
    */
-  public CompletableFuture<Iterable<ImageGenerationStreamEvent>> generateStream(
+  public CompletableFuture<Stream<ImageGenerationStreamEvent>> generateStream(
       GenerateImagesStreamRequest request, RequestOptions requestOptions) {
-    CompletableFuture<ZvenoAIHttpResponse<Iterable<ImageGenerationStreamEvent>>> rawFuture = this.rawClient.generateStream(request, requestOptions);
-    CompletableFuture<Iterable<ImageGenerationStreamEvent>> future = rawFuture.thenApply(response -> response.body());
+    CompletableFuture<ZvenoAIHttpResponse<Stream<ImageGenerationStreamEvent>>> rawFuture = this.rawClient.generateStream(request, requestOptions);
+    CompletableFuture<Stream<ImageGenerationStreamEvent>> future = rawFuture.thenApply(response -> response.body());
     future.whenComplete((result_, throwable_) -> {
       if (future.isCancelled()) {
         rawFuture.cancel(true);

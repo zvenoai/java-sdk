@@ -26,7 +26,6 @@ import ai.zveno.types.AnthropicMessagesResponse;
 import ai.zveno.types.AnthropicMessagesStreamEvent;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.IOException;
-import java.lang.Iterable;
 import java.lang.Object;
 import java.lang.String;
 import java.util.concurrent.TimeUnit;
@@ -70,7 +69,7 @@ public class RawMessagesClient {
    * <p>Ошибки возвращаются в формате Anthropic:
    * <code>{&quot;type&quot;: &quot;error&quot;, &quot;error&quot;: {&quot;type&quot;: &quot;&lt;error_type&gt;&quot;, &quot;message&quot;: &quot;&lt;message&gt;&quot;}}</code>.</p>
    */
-  public ZvenoAIHttpResponse<Iterable<AnthropicMessagesStreamEvent>> sendStream(
+  public ZvenoAIHttpResponse<Stream<AnthropicMessagesStreamEvent>> sendStream(
       SendMessagesStreamRequest request) {
     return sendStream(request,null);
   }
@@ -100,7 +99,7 @@ public class RawMessagesClient {
    * <p>Ошибки возвращаются в формате Anthropic:
    * <code>{&quot;type&quot;: &quot;error&quot;, &quot;error&quot;: {&quot;type&quot;: &quot;&lt;error_type&gt;&quot;, &quot;message&quot;: &quot;&lt;message&gt;&quot;}}</code>.</p>
    */
-  public ZvenoAIHttpResponse<Iterable<AnthropicMessagesStreamEvent>> sendStream(
+  public ZvenoAIHttpResponse<Stream<AnthropicMessagesStreamEvent>> sendStream(
       SendMessagesStreamRequest request, RequestOptions requestOptions) {
     HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 

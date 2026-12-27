@@ -26,7 +26,6 @@ import ai.zveno.types.AnthropicMessagesResponse;
 import ai.zveno.types.AnthropicMessagesStreamEvent;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.IOException;
-import java.lang.Iterable;
 import java.lang.Object;
 import java.lang.Override;
 import java.lang.String;
@@ -75,7 +74,7 @@ public class AsyncRawMessagesClient {
    * <p>Ошибки возвращаются в формате Anthropic:
    * <code>{&quot;type&quot;: &quot;error&quot;, &quot;error&quot;: {&quot;type&quot;: &quot;&lt;error_type&gt;&quot;, &quot;message&quot;: &quot;&lt;message&gt;&quot;}}</code>.</p>
    */
-  public CompletableFuture<ZvenoAIHttpResponse<Iterable<AnthropicMessagesStreamEvent>>> sendStream(
+  public CompletableFuture<ZvenoAIHttpResponse<Stream<AnthropicMessagesStreamEvent>>> sendStream(
       SendMessagesStreamRequest request) {
     return sendStream(request,null);
   }
@@ -105,7 +104,7 @@ public class AsyncRawMessagesClient {
    * <p>Ошибки возвращаются в формате Anthropic:
    * <code>{&quot;type&quot;: &quot;error&quot;, &quot;error&quot;: {&quot;type&quot;: &quot;&lt;error_type&gt;&quot;, &quot;message&quot;: &quot;&lt;message&gt;&quot;}}</code>.</p>
    */
-  public CompletableFuture<ZvenoAIHttpResponse<Iterable<AnthropicMessagesStreamEvent>>> sendStream(
+  public CompletableFuture<ZvenoAIHttpResponse<Stream<AnthropicMessagesStreamEvent>>> sendStream(
       SendMessagesStreamRequest request, RequestOptions requestOptions) {
     HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
@@ -135,7 +134,7 @@ public class AsyncRawMessagesClient {
         okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
       }
       client = client.newBuilder().callTimeout(0, TimeUnit.SECONDS).build();
-      CompletableFuture<ZvenoAIHttpResponse<Iterable<AnthropicMessagesStreamEvent>>> future = new CompletableFuture<>();
+      CompletableFuture<ZvenoAIHttpResponse<Stream<AnthropicMessagesStreamEvent>>> future = new CompletableFuture<>();
       RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
       okhttpCall.enqueue(new Callback() {
         @Override
