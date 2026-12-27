@@ -325,7 +325,7 @@ public final class Stream<T> implements Iterable<T>, Closeable {
                                 currentEventType = null;
                                 return true;
                             } catch (Exception parseEx) {
-                                System.err.println("Failed to parse SSE event: " + parseEx.getMessage());
+                                System.err.println("Failed to parse SSE event: " + parseEx.getClass().getSimpleName());
                                 eventDataBuffer.setLength(0);
                                 currentEventType = null;
                                 continue;
@@ -377,7 +377,7 @@ public final class Stream<T> implements Iterable<T>, Closeable {
                         currentEventType = null;
                         return true;
                     } catch (Exception parseEx) {
-                        System.err.println("Failed to parse final SSE event: " + parseEx.getMessage());
+                        System.err.println("Failed to parse final SSE event: " + parseEx.getClass().getSimpleName());
                         eventDataBuffer.setLength(0);
                         currentEventType = null;
                     }
@@ -390,7 +390,7 @@ public final class Stream<T> implements Iterable<T>, Closeable {
                 endOfStream = true;
                 throw e;
             } catch (Exception e) {
-                System.err.println("Failed to parse SSE stream: " + e.getMessage());
+                System.err.println("Failed to parse SSE stream: " + e.getClass().getSimpleName());
                 endOfStream = true;
                 return false;
             }
@@ -476,7 +476,7 @@ public final class Stream<T> implements Iterable<T>, Closeable {
                                 resetEventState();
                                 return true;
                             } catch (Exception parseEx) {
-                                System.err.println("Failed to parse SSE event: " + parseEx.getMessage());
+                                System.err.println("Failed to parse SSE event: " + parseEx.getClass().getSimpleName());
                                 resetEventState();
                                 continue;
                             }
@@ -545,7 +545,7 @@ public final class Stream<T> implements Iterable<T>, Closeable {
                         resetEventState();
                         return true;
                     } catch (Exception parseEx) {
-                        System.err.println("Failed to parse final SSE event: " + parseEx.getMessage());
+                        System.err.println("Failed to parse final SSE event: " + parseEx.getClass().getSimpleName());
                         resetEventState();
                     }
                 }
@@ -557,7 +557,7 @@ public final class Stream<T> implements Iterable<T>, Closeable {
                 endOfStream = true;
                 throw e;
             } catch (Exception e) {
-                System.err.println("Failed to parse SSE stream: " + e.getMessage());
+                System.err.println("Failed to parse SSE stream: " + e.getClass().getSimpleName());
                 endOfStream = true;
                 return false;
             }

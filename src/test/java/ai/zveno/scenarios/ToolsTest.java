@@ -93,4 +93,22 @@ class ToolsTest {
     assertEquals("сбой", events.get(2).getMessage().get());
     assertTrue(server.takeRequest().getBody().readUtf8().contains("\"truncation\":\"auto\""));
   }
+
+  @Test
+  void responsesStreamKeepsEventsWithoutTextAndTheirUsage() throws Exception {
+    String response = "\"id\":\"resp_1\",\"object\":\"response\",\"created_at\":1,\"model\":\"m/x\",\"output\":[]";
+    server.enqueue(new MockResponse().setHeader("Content-Type", "text/event-stream").setBody(
+        "data: {\"type\":\"response.created\",\"response\":{" + response + ",\"status\":\"in_progress\"}}\n\n"
+            + "data: {\"type\":\"response.completed\",\"response\":{" + response + ",\"status\":\"completed\","
+            + "\"usage\":{\"input_tokens\":3,\"output_tokens\":1,\"total_tokens\":4}}}\n\n"
+            + "data: {\"type\":\"response.failed\",\"response\":{\"id\":\"resp_1\",\"status\":\"failed\","
+            + "\"error\":{\"code\":\"server_error\",\"message\":\"сбой\"}}}\n\n"));
+    List<ResponsesStreamEvent> events = new ArrayList<>();
+    client.responses().sendStream(SendResponsesStreamRequest.builder().model("m/x").build()).forEach(events::add);
+
+    assertEquals(3, events.size());
+    assertEquals("in_progress", events.get(0).getResponse().get().getStatus());
+    assertEquals(4, events.get(1).getResponse().get().getUsage().get().getTotalTokens());
+    assertEquals("сбой", events.get(2).getResponse().get().getError().get().getMessage());
+  }
 }

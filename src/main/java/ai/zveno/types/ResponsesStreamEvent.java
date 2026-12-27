@@ -31,7 +31,7 @@ public final class ResponsesStreamEvent {
 
   private final Optional<Integer> sequenceNumber;
 
-  private final Optional<ResponsesStreamEventResponse> response;
+  private final Optional<ResponsesResponse> response;
 
   private final Optional<ResponsesError> error;
 
@@ -70,7 +70,7 @@ public final class ResponsesStreamEvent {
   private final Map<String, Object> additionalProperties;
 
   private ResponsesStreamEvent(String type, Optional<Integer> sequenceNumber,
-      Optional<ResponsesStreamEventResponse> response, Optional<ResponsesError> error,
+      Optional<ResponsesResponse> response, Optional<ResponsesError> error,
       Optional<Integer> outputIndex, Optional<Integer> contentIndex,
       Optional<ResponsesOutputItem> item, Optional<ResponsesContentPart> part,
       Optional<String> delta, Optional<Object> logprobs, Optional<ResponsesUsage> usage,
@@ -118,10 +118,10 @@ public final class ResponsesStreamEvent {
   }
 
   /**
-   * @return Полный объект response (для normal events) или failed response payload (для response.failed).
+   * @return Объект ответа (для response.created, in_progress, completed, incomplete, failed)
    */
   @JsonProperty("response")
-  public Optional<ResponsesStreamEventResponse> getResponse() {
+  public Optional<ResponsesResponse> getResponse() {
     return response;
   }
 
@@ -314,11 +314,11 @@ public final class ResponsesStreamEvent {
     _FinalStage sequenceNumber(Integer sequenceNumber);
 
     /**
-     * <p>Полный объект response (для normal events) или failed response payload (для response.failed).</p>
+     * <p>Объект ответа (для response.created, in_progress, completed, incomplete, failed)</p>
      */
-    _FinalStage response(Optional<ResponsesStreamEventResponse> response);
+    _FinalStage response(Optional<ResponsesResponse> response);
 
-    _FinalStage response(ResponsesStreamEventResponse response);
+    _FinalStage response(ResponsesResponse response);
 
     /**
      * <p>Top-level error details (для response.error/error)</p>
@@ -480,7 +480,7 @@ public final class ResponsesStreamEvent {
 
     private Optional<ResponsesError> error = Optional.empty();
 
-    private Optional<ResponsesStreamEventResponse> response = Optional.empty();
+    private Optional<ResponsesResponse> response = Optional.empty();
 
     private Optional<Integer> sequenceNumber = Optional.empty();
 
@@ -917,24 +917,24 @@ public final class ResponsesStreamEvent {
     }
 
     /**
-     * <p>Полный объект response (для normal events) или failed response payload (для response.failed).</p>
+     * <p>Объект ответа (для response.created, in_progress, completed, incomplete, failed)</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override
-    public _FinalStage response(ResponsesStreamEventResponse response) {
+    public _FinalStage response(ResponsesResponse response) {
       this.response = Optional.ofNullable(response);
       return this;
     }
 
     /**
-     * <p>Полный объект response (для normal events) или failed response payload (для response.failed).</p>
+     * <p>Объект ответа (для response.created, in_progress, completed, incomplete, failed)</p>
      */
     @java.lang.Override
     @JsonSetter(
         value = "response",
         nulls = Nulls.SKIP
     )
-    public _FinalStage response(Optional<ResponsesStreamEventResponse> response) {
+    public _FinalStage response(Optional<ResponsesResponse> response) {
       this.response = response;
       return this;
     }
