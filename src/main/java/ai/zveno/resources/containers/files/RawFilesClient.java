@@ -7,6 +7,7 @@ package ai.zveno.resources.containers.files;
 import ai.zveno.core.BodyProperties;
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.FileStream;
+import ai.zveno.core.IdempotencyUtils;
 import ai.zveno.core.ObjectMappers;
 import ai.zveno.core.PathSegments;
 import ai.zveno.core.QueryStringMapper;
@@ -211,7 +212,7 @@ public class RawFilesClient {
         Request.Builder _requestBuilder = new Request.Builder()
           .url(httpUrl.build())
           .method("POST", multipartBodyBuilder.build())
-          .headers(Headers.of(clientOptions.headers(requestOptions)))
+          .headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(clientOptions.headers(requestOptions), "Idempotency-Key")))
           .addHeader("Accept", "application/json");
         Request okhttpRequest = _requestBuilder.build();
         OkHttpClient client = clientOptions.httpClient();
@@ -270,7 +271,7 @@ public class RawFilesClient {
           Request.Builder _requestBuilder = new Request.Builder();
           _requestBuilder.url(httpUrl.build());
           _requestBuilder.method("POST", body);
-          _requestBuilder.headers(Headers.of(this.clientOptions.headers((RequestOptions) null)));
+          _requestBuilder.headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(this.clientOptions.headers((RequestOptions) null), "Idempotency-Key")));
           Request okhttpRequest = _requestBuilder.build();
           OkHttpClient client = clientOptions.httpClient();
           try (Response response = client.newCall(okhttpRequest).execute()) {
@@ -323,7 +324,7 @@ public class RawFilesClient {
             Request.Builder _requestBuilder = new Request.Builder();
             _requestBuilder.url(httpUrl.build());
             _requestBuilder.method("POST", body);
-            _requestBuilder.headers(Headers.of(this.clientOptions.headers((RequestOptions) null)));
+            _requestBuilder.headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(this.clientOptions.headers((RequestOptions) null), "Idempotency-Key")));
             Request okhttpRequest = _requestBuilder.build();
             OkHttpClient client = clientOptions.httpClient();
             try (Response response = client.newCall(okhttpRequest).execute()) {
@@ -381,7 +382,7 @@ public class RawFilesClient {
               Request.Builder _requestBuilder = new Request.Builder();
               _requestBuilder.url(httpUrl.build());
               _requestBuilder.method("POST", body);
-              _requestBuilder.headers(Headers.of(this.clientOptions.headers(requestOptions)));
+              _requestBuilder.headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(this.clientOptions.headers(requestOptions), "Idempotency-Key")));
               Request okhttpRequest = _requestBuilder.build();
               OkHttpClient client = clientOptions.httpClient();
               if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
@@ -445,7 +446,7 @@ public class RawFilesClient {
                 Request.Builder _requestBuilder = new Request.Builder();
                 _requestBuilder.url(httpUrl.build());
                 _requestBuilder.method("POST", body);
-                _requestBuilder.headers(Headers.of(this.clientOptions.headers(requestOptions)));
+                _requestBuilder.headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(this.clientOptions.headers(requestOptions), "Idempotency-Key")));
                 Request okhttpRequest = _requestBuilder.build();
                 OkHttpClient client = clientOptions.httpClient();
                 if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
@@ -783,7 +784,7 @@ public class RawFilesClient {
                         Request.Builder _requestBuilder = new Request.Builder()
                           .url(httpUrl.build())
                           .method("POST", BodyProperties.toRequestBody(requestOptions != null ? requestOptions.getBodyProperties() : null, RequestBody.create("", null)))
-                          .headers(Headers.of(clientOptions.headers(requestOptions)))
+                          .headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(clientOptions.headers(requestOptions), "Idempotency-Key")))
                           .addHeader("Accept", "application/json");
                         Request okhttpRequest = _requestBuilder.build();
                         OkHttpClient client = clientOptions.httpClient();

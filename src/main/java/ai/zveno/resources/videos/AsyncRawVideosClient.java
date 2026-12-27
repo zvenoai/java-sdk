@@ -6,6 +6,7 @@ package ai.zveno.resources.videos;
 
 import ai.zveno.core.BodyProperties;
 import ai.zveno.core.ClientOptions;
+import ai.zveno.core.IdempotencyUtils;
 import ai.zveno.core.MediaTypes;
 import ai.zveno.core.ObjectMappers;
 import ai.zveno.core.PathSegments;
@@ -91,11 +92,11 @@ public class AsyncRawVideosClient {
       Request.Builder _requestBuilder = new Request.Builder()
         .url(httpUrl.build())
         .method("POST", body)
-        .headers(Headers.of(clientOptions.headers(requestOptions)))
+        .headers(Headers.of(IdempotencyUtils.withGeneratedIdempotencyKey(clientOptions.headers(requestOptions), "Idempotency-Key")))
         .addHeader("Content-Type", "application/json")
         .addHeader("Accept", "application/json");
       if (request.getIdempotencyKey().isPresent()) {
-        _requestBuilder.addHeader("Idempotency-Key", request.getIdempotencyKey().get());
+        _requestBuilder.header("Idempotency-Key", request.getIdempotencyKey().get());
       }
       Request okhttpRequest = _requestBuilder.build();
       OkHttpClient client = clientOptions.httpClient();

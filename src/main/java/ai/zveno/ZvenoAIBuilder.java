@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 
 public class ZvenoAIBuilder {
@@ -47,6 +48,8 @@ public class ZvenoAIBuilder {
 
   private OkHttpClient httpClient;
 
+  private final List<Interceptor> interceptors = new ArrayList<>();
+
   private Optional<LogConfig> logging = Optional.empty();
 
   /**
@@ -69,7 +72,7 @@ public class ZvenoAIBuilder {
   }
 
   /**
-   * Sets the timeout (in seconds) for the client. Defaults to 60 seconds.
+   * Sets the timeout (in seconds) for the client. Defaults to 600 seconds.
    */
   public ZvenoAIBuilder timeout(int timeout) {
     this.timeout = Optional.of(timeout);
@@ -152,6 +155,16 @@ public class ZvenoAIBuilder {
   }
 
   /**
+   * Add a custom OkHttp interceptor to the client.
+   * Interceptors are applied to the OkHttpClient when the client is built.
+   * This can be used for custom request signing, logging, or other request/response modifications.
+   */
+  public ZvenoAIBuilder addInterceptor(Interceptor interceptor) {
+    this.interceptors.add(interceptor);
+    return this;
+  }
+
+  /**
    * Configure logging for the SDK. Silent by default — no log output unless explicitly configured.
    */
   public ZvenoAIBuilder logging(LogConfig logging) {
@@ -177,6 +190,7 @@ public class ZvenoAIBuilder {
     setEnvironment(builder);
     setAuthentication(builder);
     setHttpClient(builder);
+    setInterceptors(builder);
     setTimeouts(builder);
     setRetries(builder);
     setConcurrencyLimit(builder);
@@ -279,6 +293,18 @@ public class ZvenoAIBuilder {
   protected void setHttpClient(ClientOptions.Builder builder) {
     if (this.httpClient != null) {
       builder.httpClient(this.httpClient);
+    }
+  }
+
+  /**
+   * Sets the custom OkHttp interceptors.
+   * Override this method to add or modify custom interceptors.
+   *
+   * @param builder The ClientOptions.Builder to configure
+   */
+  protected void setInterceptors(ClientOptions.Builder builder) {
+    for (Interceptor interceptor : this.interceptors) {
+      builder.addInterceptor(interceptor);
     }
   }
 

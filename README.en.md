@@ -102,7 +102,9 @@ A 4xx or 5xx response throws its own exception class from `ai.zveno.errors`: `Ba
 
 ## Configuration
 
-`ZvenoAI.builder()` takes `.timeout(seconds)`, `.maxRetries(n)`, `.url(...)` for a custom base URL and `.httpClient(...)` for your own `OkHttpClient`. Every method accepts `RequestOptions`. Raw responses with headers: `client.chat().withRawResponse()`.
+`ZvenoAI.builder()` takes `.timeout(seconds)` (600 by default), `.maxRetries(n)`, `.url(...)` for a custom base URL and `.httpClient(...)` for your own `OkHttpClient`. Every method accepts `RequestOptions`. Raw responses with headers: `client.chat().withRawResponse()`.
+
+Retries are safe for paid requests: the SDK adds an `Idempotency-Key` header to every POST, so a retried `videos().create()` returns the first job instead of creating a second one. You can pass your own key in the request.
 
 ## Known limitations
 

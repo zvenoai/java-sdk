@@ -244,6 +244,8 @@ public final class ClientOptions {
 
     private Optional<LogConfig> logging = Optional.empty();
 
+    private final List<Interceptor> interceptors = new ArrayList<>();
+
     public Builder environment(Environment environment) {
       this.environment = environment;
       return this;
@@ -262,7 +264,7 @@ public final class ClientOptions {
     }
 
     /**
-     * Override the timeout in seconds. Defaults to 60 seconds.
+     * Override the timeout in seconds. Defaults to 600 seconds.
      */
     public Builder timeout(int timeout) {
       this.timeout = Optional.of(timeout);
@@ -270,7 +272,7 @@ public final class ClientOptions {
     }
 
     /**
-     * Override the timeout in seconds. Defaults to 60 seconds.
+     * Override the timeout in seconds. Defaults to 600 seconds.
      */
     public Builder timeout(Optional<Integer> timeout) {
       this.timeout = timeout;
@@ -378,6 +380,16 @@ public final class ClientOptions {
     }
 
     /**
+     * Add a custom OkHttp interceptor to the client.
+     * Interceptors are applied to the OkHttpClient when the client is built.
+     * This can be used for custom request signing, logging, or other request/response modifications.
+     */
+    public Builder addInterceptor(Interceptor interceptor) {
+      this.interceptors.add(interceptor);
+      return this;
+    }
+
+    /**
      * Configure logging for the SDK. Silent by default — no log output unless explicitly configured.
      */
     public Builder logging(LogConfig logging) {
@@ -398,7 +410,7 @@ public final class ClientOptions {
         }
       }
       else {
-        httpClientBuilder.callTimeout(this.timeout.orElse(60), TimeUnit.SECONDS).connectTimeout(0, TimeUnit.SECONDS).writeTimeout(0, TimeUnit.SECONDS).readTimeout(0, TimeUnit.SECONDS).addInterceptor(new RetryInterceptor(this.maxRetries, this.initialRetryDelayMillis, this.maxRetryDelayMillis, this.retryJitterFactor, this.retryOnStatusCodes, this.retryDelays));
+        httpClientBuilder.callTimeout(this.timeout.orElse(600), TimeUnit.SECONDS).connectTimeout(0, TimeUnit.SECONDS).writeTimeout(0, TimeUnit.SECONDS).readTimeout(0, TimeUnit.SECONDS).addInterceptor(new RetryInterceptor(this.maxRetries, this.initialRetryDelayMillis, this.maxRetryDelayMillis, this.retryJitterFactor, this.retryOnStatusCodes, this.retryDelays));
       }
 
       this.maxConcurrentRequests.ifPresent(limit -> {
@@ -408,7 +420,12 @@ public final class ClientOptions {
 
       Logger logger = Logger.from(this.logging);
       httpClientBuilder.addInterceptor(new LoggingInterceptor(logger));
+      httpClientBuilder.addInterceptor(new ErrorStatusInterceptor());
       httpClientBuilder.addInterceptor(new ResponseDecompressionInterceptor());
+
+      for (Interceptor interceptor : this.interceptors) {
+        httpClientBuilder.addInterceptor(interceptor);
+      }
 
       this.httpClient = httpClientBuilder.build();
       this.timeout = Optional.of(httpClient.callTimeoutMillis() / 1000);
