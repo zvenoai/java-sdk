@@ -18,6 +18,5 @@ groups:
         enable-forward-compatible-enums: true
         group: ai.zveno
         artifact: zvenoai
-        default-timeout-in-seconds: 600
         custom-interceptors: true
         auto-generate-idempotency-key: true

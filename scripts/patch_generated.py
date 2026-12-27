@@ -31,6 +31,20 @@ for name in ("RawVideosClient", "AsyncRawVideosClient"):
         1,
     )
 
+# Имя заголовка не зависит от регистра: рядом с «idempotency-key» клиента появлялся второй ключ.
+replace(
+    "core/IdempotencyUtils.java",
+    "Map<String, String> result = new HashMap<>(headers);",
+    "Map<String, String> result = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);\n        result.putAll(headers);",
+    1,
+)
+replace("core/IdempotencyUtils.java", "import java.util.HashMap;\nimport java.util.Map;\n", "import java.util.Map;\nimport java.util.TreeMap;\n", 1)
+
+# Настройки таймаута по умолчанию у генератора нет, а минуты не хватает на долгую генерацию.
+replace("core/ClientOptions.java", "this.timeout.orElse(60)", "this.timeout.orElse(600)", 1)
+for name, count in (("core/ClientOptions", 2), ("ZvenoAIBuilder", 1), ("AsyncZvenoAIBuilder", 1)):
+    replace(f"{name}.java", "Defaults to 60 seconds.", "Defaults to 600 seconds.", count)
+
 shutil.copy(PATCHES / "ErrorStatusInterceptor.java", SRC / "core/ErrorStatusInterceptor.java")
 replace(
     "core/ClientOptions.java",

@@ -72,7 +72,7 @@ public class ZvenoAIBuilder {
   }
 
   /**
-   * Sets the timeout (in seconds) for the client. Defaults to 60 seconds.
+   * Sets the timeout (in seconds) for the client. Defaults to 600 seconds.
    */
   public ZvenoAIBuilder timeout(int timeout) {
     this.timeout = Optional.of(timeout);

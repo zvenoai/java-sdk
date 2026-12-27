@@ -4,8 +4,8 @@
 
 package ai.zveno.core;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 
 /**
@@ -24,7 +24,8 @@ public final class IdempotencyUtils {
      * request-options header bag) always wins.
      */
     public static Map<String, String> withGeneratedIdempotencyKey(Map<String, String> headers, String headerName) {
-        Map<String, String> result = new HashMap<>(headers);
+        Map<String, String> result = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        result.putAll(headers);
         result.putIfAbsent(headerName, UUID.randomUUID().toString());
         return result;
     }

@@ -5,9 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 
 import ai.zveno.AsyncZvenoAI;
 import ai.zveno.ZvenoAI;
+import ai.zveno.core.ClientOptions;
+import ai.zveno.core.Environment;
+import ai.zveno.core.RequestOptions;
+import ai.zveno.core.ZvenoAIException;
 import ai.zveno.errors.BadGatewayError;
 import ai.zveno.errors.ForbiddenError;
 import ai.zveno.resources.chat.requests.SendChatRequest;
@@ -19,9 +24,11 @@ import ai.zveno.types.AnthropicMessage;
 import ai.zveno.types.ChatCompletionStreamChunk;
 import ai.zveno.types.ChatMessage;
 import ai.zveno.types.ChatMessageContent;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import org.junit.jupiter.api.AfterEach;
@@ -148,5 +155,25 @@ class ReliabilityTest {
     assertEquals(first, server.takeRequest().getHeader("Idempotency-Key"));
     assertNotEquals(first, server.takeRequest().getHeader("Idempotency-Key"));
     assertEquals(List.of("order-1"), server.takeRequest().getHeaders().values("Idempotency-Key"));
+  }
+
+  @Test
+  void idempotencyKeyFromHeadersIsSentOnce() throws Exception {
+    server.enqueue(json(202, JOB));
+    connect(0).videos().create(CreateVideoRequest.builder().model("m/x").prompt("cat").build(),
+        RequestOptions.builder().addHeader("idempotency-key", "order-2").build());
+    assertEquals(List.of("order-2"), server.takeRequest().getHeaders().values("Idempotency-Key"));
+  }
+
+  @Test
+  void defaultTimeoutFitsLongGenerations() {
+    assertEquals(600, ClientOptions.builder().environment(Environment.PRODUCTION).build().timeout(null));
+  }
+
+  @Test
+  void requestTimeoutOverridesDefault() {
+    server.enqueue(json(200, COMPLETION).setHeadersDelay(5, TimeUnit.SECONDS));
+    assertTimeout(Duration.ofSeconds(4), () -> assertThrows(ZvenoAIException.class,
+        () -> connect(0).chat().send(CHAT, RequestOptions.builder().timeout(1).build())));
   }
 }

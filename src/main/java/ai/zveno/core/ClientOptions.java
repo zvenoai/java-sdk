@@ -264,7 +264,7 @@ public final class ClientOptions {
     }
 
     /**
-     * Override the timeout in seconds. Defaults to 60 seconds.
+     * Override the timeout in seconds. Defaults to 600 seconds.
      */
     public Builder timeout(int timeout) {
       this.timeout = Optional.of(timeout);
@@ -272,7 +272,7 @@ public final class ClientOptions {
     }
 
     /**
-     * Override the timeout in seconds. Defaults to 60 seconds.
+     * Override the timeout in seconds. Defaults to 600 seconds.
      */
     public Builder timeout(Optional<Integer> timeout) {
       this.timeout = timeout;
@@ -410,7 +410,7 @@ public final class ClientOptions {
         }
       }
       else {
-        httpClientBuilder.callTimeout(this.timeout.orElse(60), TimeUnit.SECONDS).connectTimeout(0, TimeUnit.SECONDS).writeTimeout(0, TimeUnit.SECONDS).readTimeout(0, TimeUnit.SECONDS).addInterceptor(new RetryInterceptor(this.maxRetries, this.initialRetryDelayMillis, this.maxRetryDelayMillis, this.retryJitterFactor, this.retryOnStatusCodes, this.retryDelays));
+        httpClientBuilder.callTimeout(this.timeout.orElse(600), TimeUnit.SECONDS).connectTimeout(0, TimeUnit.SECONDS).writeTimeout(0, TimeUnit.SECONDS).readTimeout(0, TimeUnit.SECONDS).addInterceptor(new RetryInterceptor(this.maxRetries, this.initialRetryDelayMillis, this.maxRetryDelayMillis, this.retryJitterFactor, this.retryOnStatusCodes, this.retryDelays));
       }
 
       this.maxConcurrentRequests.ifPresent(limit -> {
