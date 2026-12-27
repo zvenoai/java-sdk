@@ -96,6 +96,21 @@ System.out.println(key.getBalance()); // rubles
 
 The cost of a single generation: `client.generations().get(...)` with the response `id`.
 
+## Other methods
+
+| Method | What it does |
+|---|---|
+| `client.responses().send()` | Responses API |
+| `client.messages().send()`, `sendStream()` | Anthropic Messages API, single response or event stream |
+| `client.embeddings().generate()` | Embeddings |
+| `client.rerank().rerank()` | Rerank documents against a query. Not available yet: the API answers 501 |
+| `client.images().generate()`, `generateStream()` | Image generation, a plain response or a stream with partial images |
+| `client.videos().create()`, `get()`, `getContent()` | Video generation |
+| `client.audio().transcribe()` | Speech recognition |
+| `client.files().upload()`, `list()`, `get()`, `getContent()`, `delete()` | Files |
+| `client.containers().create()`, `list()`, `get()`, `delete()`, `client.containers().files()` | Tool containers: lifecycle, files, promoting a result to the Files API |
+| `client.moderations().create()` | Moderation |
+
 ## Errors
 
 A 4xx or 5xx response throws its own exception class from `ai.zveno.errors`: `BadRequestError`, `UnauthorizedError`, `PaymentRequiredError` (not enough money on the balance or in the key limit), `TooManyRequestsError` and others. Each has `statusCode()` and `body()`.

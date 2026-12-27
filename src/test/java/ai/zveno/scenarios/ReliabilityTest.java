@@ -176,4 +176,29 @@ class ReliabilityTest {
     assertTimeout(Duration.ofSeconds(4), () -> assertThrows(ZvenoAIException.class,
         () -> connect(0).chat().send(CHAT, RequestOptions.builder().timeout(1).build())));
   }
+
+  @Test
+  void userAgentNamesTheSdkUnlessTheCallerSetsItsOwn() throws Exception {
+    for (int i = 0; i < 3; i++) {
+      server.enqueue(json(200, COMPLETION));
+    }
+    connect(0).chat().send(CHAT);
+    connect(0).chat().send(CHAT, RequestOptions.builder().addHeader("user-agent", "my-app/1").build());
+    ZvenoAI.builder().apiKey("k").url(server.url("/").toString()).addHeader("user-agent", "my-app/1").build()
+        .chat().send(CHAT);
+    assertEquals("zvenoai-java", server.takeRequest().getHeader("User-Agent").split("/")[0]);
+    assertEquals(List.of("my-app/1"), server.takeRequest().getHeaders().values("User-Agent"));
+    assertEquals(List.of("my-app/1"), server.takeRequest().getHeaders().values("User-Agent"));
+  }
+
+  @Test
+  void paidAnswerSurvivesNullInRequiredFields() throws Exception {
+    server.enqueue(json(200, "{\"id\":\"gen-1\",\"object\":null,\"created\":null,\"model\":\"m/x\",\"choices\":[{\"index\":0,"
+        + "\"finish_reason\":null,\"message\":{\"role\":\"assistant\",\"content\":\"ответ\",\"name\":null}}],\"usage\":null}"));
+    server.enqueue(json(200, "{\"id\":\"resp_1\",\"status\":\"completed\",\"model\":\"m/x\",\"output\":null,\"output_text\":null}"));
+    ZvenoAI client = connect(0);
+    assertEquals("ответ", client.chat().send(CHAT).getChoices().get(0).getMessage().getContent().get().get());
+    assertEquals(List.of(), client.responses()
+        .send(SendResponsesRequest.builder().model("m/x").input("hi").build()).getOutput());
+  }
 }

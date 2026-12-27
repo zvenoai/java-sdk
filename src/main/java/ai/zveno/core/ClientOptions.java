@@ -96,6 +96,9 @@ public final class ClientOptions {
     if (requestOptions != null) {
       values.putAll(requestOptions.getHeaders());
     }
+    if (values.keySet().stream().noneMatch("User-Agent"::equalsIgnoreCase)) {
+      values.put("User-Agent", "zvenoai-java/0.1.0");
+    }
     return values;
   }
 

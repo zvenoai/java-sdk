@@ -96,6 +96,21 @@ System.out.println(key.getBalance()); // рубли
 
 Стоимость конкретной генерации — `client.generations().get(...)` по `id` ответа.
 
+## Другие методы
+
+| Метод | Что делает |
+|---|---|
+| `client.responses().send()` | Responses API |
+| `client.messages().send()`, `sendStream()` | Anthropic Messages API, обычный ответ и поток событий |
+| `client.embeddings().generate()` | Эмбеддинги |
+| `client.rerank().rerank()` | Переранжирование документов по запросу. Пока недоступно: API отвечает 501 |
+| `client.images().generate()`, `generateStream()` | Генерация изображений, обычный ответ и поток с промежуточными картинками |
+| `client.videos().create()`, `get()`, `getContent()` | Генерация видео |
+| `client.audio().transcribe()` | Распознавание речи |
+| `client.files().upload()`, `list()`, `get()`, `getContent()`, `delete()` | Файлы |
+| `client.containers().create()`, `list()`, `get()`, `delete()`, `client.containers().files()` | Контейнеры для инструментов: создание, файлы, перенос результата в Files API |
+| `client.moderations().create()` | Модерация |
+
 ## Ошибки
 
 Ответ 4xx или 5xx бросает свой класс исключения из `ai.zveno.errors`: `BadRequestError`, `UnauthorizedError`, `PaymentRequiredError` (не хватает денег на балансе или в лимите ключа), `TooManyRequestsError` и другие. У всех есть `statusCode()` и `body()`.

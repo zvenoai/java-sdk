@@ -4,6 +4,7 @@
 поменяла код, генерация падает, и исправление пересматривают, а не теряют молча.
 """
 import pathlib
+import re
 import shutil
 import sys
 
@@ -51,5 +52,37 @@ replace(
     "      httpClientBuilder.addInterceptor(new ResponseDecompressionInterceptor());\n",
     "      httpClientBuilder.addInterceptor(new ErrorStatusInterceptor());\n"
     "      httpClientBuilder.addInterceptor(new ResponseDecompressionInterceptor());\n",
+    1,
+)
+
+# По User-Agent поддержка узнаёт SDK и версию: без него уходит имя библиотеки OkHttp.
+options = SRC / "core/ClientOptions.java"
+version = re.search(r'"X-Fern-SDK-Version", "([^"]+)"', options.read_text())
+if version is None:
+    sys.exit("core/ClientOptions.java: SDK version not found")
+replace(
+    "core/ClientOptions.java",
+    "      values.putAll(requestOptions.getHeaders());\n    }\n",
+    "      values.putAll(requestOptions.getHeaders());\n    }\n"
+    '    if (values.keySet().stream().noneMatch("User-Agent"::equalsIgnoreCase)) {\n'
+    f'      values.put("User-Agent", "zvenoai-java/{version[1]}");\n'
+    "    }\n",
+    1,
+)
+
+# null в обязательном поле ронял разбор ответа, за который уже заплачено; пропущенное
+# поле при этом проходило. Обращаемся с null так же, как с пропуском.
+replace(
+    "core/ObjectMappers.java",
+    "    .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)\n",
+    "    .setDefaultSetterInfo(JsonSetter.Value.forValueNulls(Nulls.SKIP))\n"
+    "    .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)\n",
+    1,
+)
+replace(
+    "core/ObjectMappers.java",
+    "import com.fasterxml.jackson.databind.DeserializationFeature;\n",
+    "import com.fasterxml.jackson.annotation.JsonSetter;\nimport com.fasterxml.jackson.annotation.Nulls;\n"
+    "import com.fasterxml.jackson.databind.DeserializationFeature;\n",
     1,
 )

@@ -4,6 +4,8 @@
 
 package ai.zveno.core;
 
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -20,6 +22,7 @@ public final class ObjectMappers {
     .registerModule(new JavaTimeModule())
     .registerModule(DateTimeDeserializer.getModule())
     .registerModule(DoubleSerializer.getModule())
+    .setDefaultSetterInfo(JsonSetter.Value.forValueNulls(Nulls.SKIP))
     .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
     .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
