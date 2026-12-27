@@ -137,3 +137,12 @@ for file in sorted((SRC / "resources").rglob("*Client.java")):
     typed += found
 if typed == 0:
     sys.exit("streaming methods: Iterable not found")
+
+# Сообщение разбора цитирует событие: ответ модели не должен попадать в stderr приложения.
+stream = SRC / "core/Stream.java"
+text, hidden = re.subn(
+    r'(System\.err\.println\("Failed to parse [^"]*" \+ )(\w+)\.getMessage\(\)', r"\1\2.getClass().getSimpleName()", stream.read_text()
+)
+if hidden != 6:
+    sys.exit(f"stream parse errors: expected 6 matches, found {hidden}")
+stream.write_text(text)

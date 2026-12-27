@@ -21,6 +21,7 @@
 - A stream cut by a network error or a timeout throws `ZvenoAIException`. Before, the iteration just ended and the partial answer looked complete.
 - Embeddings requested with `encoding_format: base64` are decoded to numbers; the response used to fail to parse.
 - Streaming methods return `Stream`, which is closeable: open it in `try` so that leaving the loop early closes the connection.
+- Responses stream events: `response` is always a `ResponsesResponse`. Before, events without text in the response, such as `response.created` and `response.completed` after a tool call, were dropped together with `usage`. `getOutputText()` returns `Optional`: the API omits the field when there is no text. A malformed stream event is reported without its content.
 
 ## 0.1.0
 

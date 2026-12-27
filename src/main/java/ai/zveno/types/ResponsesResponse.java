@@ -43,7 +43,7 @@ public final class ResponsesResponse {
 
   private final List<ResponsesOutputItem> output;
 
-  private final String outputText;
+  private final Optional<String> outputText;
 
   private final Optional<ResponsesUsage> usage;
 
@@ -74,7 +74,7 @@ public final class ResponsesResponse {
   private final Map<String, Object> additionalProperties;
 
   private ResponsesResponse(String id, String object, long createdAt, String status, String model,
-      List<ResponsesOutputItem> output, String outputText, Optional<ResponsesUsage> usage,
+      List<ResponsesOutputItem> output, Optional<String> outputText, Optional<ResponsesUsage> usage,
       Optional<ResponsesError> error, Optional<ResponsesIncompleteDetails> incompleteDetails,
       Optional<Map<String, String>> metadata, Optional<Double> temperature, Optional<Double> topP,
       Optional<Integer> maxOutputTokens, Optional<String> serviceTier, Optional<Object> reasoning,
@@ -155,7 +155,7 @@ public final class ResponsesResponse {
    * @return Объединенный текст из output
    */
   @JsonProperty("output_text")
-  public String getOutputText() {
+  public Optional<String> getOutputText() {
     return outputText;
   }
 
@@ -326,14 +326,7 @@ public final class ResponsesResponse {
     /**
      * <p>ID модели</p>
      */
-    OutputTextStage model(@NotNull String model);
-  }
-
-  public interface OutputTextStage {
-    /**
-     * <p>Объединенный текст из output</p>
-     */
-    _FinalStage outputText(@NotNull String outputText);
+    _FinalStage model(@NotNull String model);
   }
 
   public interface _FinalStage {
@@ -351,6 +344,13 @@ public final class ResponsesResponse {
     _FinalStage addOutput(ResponsesOutputItem output);
 
     _FinalStage addAllOutput(List<ResponsesOutputItem> output);
+
+    /**
+     * <p>Объединенный текст из output</p>
+     */
+    _FinalStage outputText(Optional<String> outputText);
+
+    _FinalStage outputText(String outputText);
 
     /**
      * <p>Информация об использовании токенов</p>
@@ -447,7 +447,7 @@ public final class ResponsesResponse {
   @JsonIgnoreProperties(
       ignoreUnknown = true
   )
-  public static final class Builder implements IdStage, ObjectStage, CreatedAtStage, StatusStage, ModelStage, OutputTextStage, _FinalStage {
+  public static final class Builder implements IdStage, ObjectStage, CreatedAtStage, StatusStage, ModelStage, _FinalStage {
     private String id;
 
     private String object;
@@ -457,8 +457,6 @@ public final class ResponsesResponse {
     private String status;
 
     private String model;
-
-    private String outputText;
 
     private Optional<Object> truncation = Optional.empty();
 
@@ -485,6 +483,8 @@ public final class ResponsesResponse {
     private Optional<ResponsesError> error = Optional.empty();
 
     private Optional<ResponsesUsage> usage = Optional.empty();
+
+    private Optional<String> outputText = Optional.empty();
 
     private List<ResponsesOutputItem> output = new ArrayList<>();
 
@@ -568,19 +568,8 @@ public final class ResponsesResponse {
      */
     @java.lang.Override
     @JsonSetter("model")
-    public OutputTextStage model(@NotNull String model) {
+    public _FinalStage model(@NotNull String model) {
       this.model = Objects.requireNonNull(model, "model must not be null");
-      return this;
-    }
-
-    /**
-     * <p>Объединенный текст из output</p>
-     * @return Reference to {@code this} so that method calls can be chained together.
-     */
-    @java.lang.Override
-    @JsonSetter("output_text")
-    public _FinalStage outputText(@NotNull String outputText) {
-      this.outputText = Objects.requireNonNull(outputText, "outputText must not be null");
       return this;
     }
 
@@ -880,6 +869,29 @@ public final class ResponsesResponse {
     )
     public _FinalStage usage(Optional<ResponsesUsage> usage) {
       this.usage = usage;
+      return this;
+    }
+
+    /**
+     * <p>Объединенный текст из output</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage outputText(String outputText) {
+      this.outputText = Optional.ofNullable(outputText);
+      return this;
+    }
+
+    /**
+     * <p>Объединенный текст из output</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "output_text",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage outputText(Optional<String> outputText) {
+      this.outputText = outputText;
       return this;
     }
 
