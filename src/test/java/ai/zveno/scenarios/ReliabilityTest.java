@@ -176,4 +176,15 @@ class ReliabilityTest {
     assertTimeout(Duration.ofSeconds(4), () -> assertThrows(ZvenoAIException.class,
         () -> connect(0).chat().send(CHAT, RequestOptions.builder().timeout(1).build())));
   }
+
+  @Test
+  void userAgentNamesTheSdkUnlessTheCallerSetsItsOwn() throws Exception {
+    server.enqueue(json(200, COMPLETION));
+    server.enqueue(json(200, COMPLETION));
+    connect(0).chat().send(CHAT);
+    ZvenoAI.builder().apiKey("k").url(server.url("/").toString()).addHeader("user-agent", "my-app/1").build()
+        .chat().send(CHAT);
+    assertEquals("zvenoai-java", server.takeRequest().getHeader("User-Agent").split("/")[0]);
+    assertEquals(List.of("my-app/1"), server.takeRequest().getHeaders().values("User-Agent"));
+  }
 }

@@ -68,6 +68,9 @@ public final class ClientOptions {
     this.environment = environment;
     this.headers = new HashMap<>();
     this.headers.putAll(headers);
+    if (headers.keySet().stream().noneMatch("User-Agent"::equalsIgnoreCase)) {
+      this.headers.put("User-Agent", "zvenoai-java/0.1.0");
+    }
     this.headers.putAll(new HashMap<String,String>() {{put("X-Fern-Language", "JAVA");put("X-Fern-SDK-Name", "ai.zveno:zvenoai");put("X-Fern-SDK-Version", "0.1.0");}});
     this.headerSuppliers = headerSuppliers;
     this.httpClient = httpClient;

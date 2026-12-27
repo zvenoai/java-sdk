@@ -4,6 +4,7 @@
 поменяла код, генерация падает, и исправление пересматривают, а не теряют молча.
 """
 import pathlib
+import re
 import shutil
 import sys
 
@@ -51,5 +52,20 @@ replace(
     "      httpClientBuilder.addInterceptor(new ResponseDecompressionInterceptor());\n",
     "      httpClientBuilder.addInterceptor(new ErrorStatusInterceptor());\n"
     "      httpClientBuilder.addInterceptor(new ResponseDecompressionInterceptor());\n",
+    1,
+)
+
+# По User-Agent поддержка узнаёт SDK и версию: без него уходит имя библиотеки OkHttp.
+options = SRC / "core/ClientOptions.java"
+version = re.search(r'"X-Fern-SDK-Version", "([^"]+)"', options.read_text())
+if version is None:
+    sys.exit("core/ClientOptions.java: SDK version not found")
+replace(
+    "core/ClientOptions.java",
+    "    this.headers = new HashMap<>();\n    this.headers.putAll(headers);\n",
+    "    this.headers = new HashMap<>();\n    this.headers.putAll(headers);\n"
+    '    if (headers.keySet().stream().noneMatch("User-Agent"::equalsIgnoreCase)) {\n'
+    f'      this.headers.put("User-Agent", "zvenoai-java/{version[1]}");\n'
+    "    }\n",
     1,
 )
