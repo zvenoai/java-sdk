@@ -6,8 +6,12 @@ package ai.zveno.resources.images;
 
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.RequestOptions;
-import ai.zveno.types.ImageGenerationRequest;
+import ai.zveno.resources.images.requests.GenerateImagesRequest;
+import ai.zveno.resources.images.requests.GenerateImagesStreamRequest;
+import ai.zveno.resources.images.requests.ImageGenerationRequest;
 import ai.zveno.types.ImageGenerationResponse;
+import ai.zveno.types.ImageGenerationStreamEvent;
+import java.lang.Iterable;
 
 public class ImagesClient {
   protected final ClientOptions clientOptions;
@@ -29,14 +33,29 @@ public class ImagesClient {
   /**
    * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
    */
-  public ImageGenerationResponse generate(ImageGenerationRequest request) {
+  public Iterable<ImageGenerationStreamEvent> generateStream(GenerateImagesStreamRequest request) {
+    return this.rawClient.generateStream(request).body();
+  }
+
+  /**
+   * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
+   */
+  public Iterable<ImageGenerationStreamEvent> generateStream(GenerateImagesStreamRequest request,
+      RequestOptions requestOptions) {
+    return this.rawClient.generateStream(request, requestOptions).body();
+  }
+
+  /**
+   * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
+   */
+  public ImageGenerationResponse generate(GenerateImagesRequest request) {
     return this.rawClient.generate(request).body();
   }
 
   /**
    * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
    */
-  public ImageGenerationResponse generate(ImageGenerationRequest request,
+  public ImageGenerationResponse generate(GenerateImagesRequest request,
       RequestOptions requestOptions) {
     return this.rawClient.generate(request, requestOptions).body();
   }

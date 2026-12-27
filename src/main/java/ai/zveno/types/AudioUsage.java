@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import java.lang.Double;
 import java.lang.Integer;
 import java.lang.Object;
 import java.lang.String;
@@ -33,7 +34,7 @@ public final class AudioUsage {
 
   private final Optional<Integer> outputTokens;
 
-  private final Optional<Integer> seconds;
+  private final Optional<Double> seconds;
 
   private final Optional<Integer> totalTokens;
 
@@ -42,7 +43,7 @@ public final class AudioUsage {
   private final Map<String, Object> additionalProperties;
 
   private AudioUsage(Optional<AudioInputTokenDetails> inputTokenDetails,
-      Optional<Integer> inputTokens, Optional<Integer> outputTokens, Optional<Integer> seconds,
+      Optional<Integer> inputTokens, Optional<Integer> outputTokens, Optional<Double> seconds,
       Optional<Integer> totalTokens, String type, Map<String, Object> additionalProperties) {
     this.inputTokenDetails = inputTokenDetails;
     this.inputTokens = inputTokens;
@@ -81,7 +82,7 @@ public final class AudioUsage {
    * @return Длительность аудио в секундах
    */
   @JsonProperty("seconds")
-  public Optional<Integer> getSeconds() {
+  public Optional<Double> getSeconds() {
     return seconds;
   }
 
@@ -170,9 +171,9 @@ public final class AudioUsage {
     /**
      * <p>Длительность аудио в секундах</p>
      */
-    _FinalStage seconds(Optional<Integer> seconds);
+    _FinalStage seconds(Optional<Double> seconds);
 
-    _FinalStage seconds(Integer seconds);
+    _FinalStage seconds(Double seconds);
 
     /**
      * <p>Общее количество токенов</p>
@@ -190,7 +191,7 @@ public final class AudioUsage {
 
     private Optional<Integer> totalTokens = Optional.empty();
 
-    private Optional<Integer> seconds = Optional.empty();
+    private Optional<Double> seconds = Optional.empty();
 
     private Optional<Integer> outputTokens = Optional.empty();
 
@@ -253,7 +254,7 @@ public final class AudioUsage {
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override
-    public _FinalStage seconds(Integer seconds) {
+    public _FinalStage seconds(Double seconds) {
       this.seconds = Optional.ofNullable(seconds);
       return this;
     }
@@ -266,7 +267,7 @@ public final class AudioUsage {
         value = "seconds",
         nulls = Nulls.SKIP
     )
-    public _FinalStage seconds(Optional<Integer> seconds) {
+    public _FinalStage seconds(Optional<Double> seconds) {
       this.seconds = seconds;
       return this;
     }
