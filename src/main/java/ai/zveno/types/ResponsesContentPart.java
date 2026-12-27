@@ -33,13 +33,17 @@ public final class ResponsesContentPart {
 
   private final Optional<List<Object>> annotations;
 
+  private final Optional<String> refusal;
+
   private final Map<String, Object> additionalProperties;
 
   private ResponsesContentPart(String type, Optional<String> text,
-      Optional<List<Object>> annotations, Map<String, Object> additionalProperties) {
+      Optional<List<Object>> annotations, Optional<String> refusal,
+      Map<String, Object> additionalProperties) {
     this.type = type;
     this.text = text;
     this.annotations = annotations;
+    this.refusal = refusal;
     this.additionalProperties = additionalProperties;
   }
 
@@ -67,6 +71,14 @@ public final class ResponsesContentPart {
     return annotations;
   }
 
+  /**
+   * @return Текст отказа (для type=&quot;refusal&quot;)
+   */
+  @JsonProperty("refusal")
+  public Optional<String> getRefusal() {
+    return refusal;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -79,12 +91,12 @@ public final class ResponsesContentPart {
   }
 
   private boolean equalTo(ResponsesContentPart other) {
-    return type.equals(other.type) && text.equals(other.text) && annotations.equals(other.annotations);
+    return type.equals(other.type) && text.equals(other.text) && annotations.equals(other.annotations) && refusal.equals(other.refusal);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.type, this.text, this.annotations);
+    return Objects.hash(this.type, this.text, this.annotations, this.refusal);
   }
 
   @java.lang.Override
@@ -125,6 +137,13 @@ public final class ResponsesContentPart {
     _FinalStage annotations(Optional<List<Object>> annotations);
 
     _FinalStage annotations(List<Object> annotations);
+
+    /**
+     * <p>Текст отказа (для type=&quot;refusal&quot;)</p>
+     */
+    _FinalStage refusal(Optional<String> refusal);
+
+    _FinalStage refusal(String refusal);
   }
 
   @JsonIgnoreProperties(
@@ -132,6 +151,8 @@ public final class ResponsesContentPart {
   )
   public static final class Builder implements TypeStage, _FinalStage {
     private String type;
+
+    private Optional<String> refusal = Optional.empty();
 
     private Optional<List<Object>> annotations = Optional.empty();
 
@@ -147,6 +168,7 @@ public final class ResponsesContentPart {
       type(other.getType());
       text(other.getText());
       annotations(other.getAnnotations());
+      refusal(other.getRefusal());
       return this;
     }
 
@@ -158,6 +180,29 @@ public final class ResponsesContentPart {
     @JsonSetter("type")
     public _FinalStage type(@NotNull String type) {
       this.type = Objects.requireNonNull(type, "type must not be null");
+      return this;
+    }
+
+    /**
+     * <p>Текст отказа (для type=&quot;refusal&quot;)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage refusal(String refusal) {
+      this.refusal = Optional.ofNullable(refusal);
+      return this;
+    }
+
+    /**
+     * <p>Текст отказа (для type=&quot;refusal&quot;)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "refusal",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage refusal(Optional<String> refusal) {
+      this.refusal = refusal;
       return this;
     }
 
@@ -209,12 +254,12 @@ public final class ResponsesContentPart {
 
     @java.lang.Override
     public ResponsesContentPart build() {
-      return new ResponsesContentPart(type, text, annotations, additionalProperties);
+      return new ResponsesContentPart(type, text, annotations, refusal, additionalProperties);
     }
 
     @JsonAnySetter
     private void putAdditionalPropertyFromJson(String key, Object value) {
-      if (key.equalsIgnoreCase("type") || key.equalsIgnoreCase("text") || key.equalsIgnoreCase("annotations")) {
+      if (key.equalsIgnoreCase("type") || key.equalsIgnoreCase("text") || key.equalsIgnoreCase("annotations") || key.equalsIgnoreCase("refusal")) {
         return;
       }
       this.additionalProperties.put(key, value);

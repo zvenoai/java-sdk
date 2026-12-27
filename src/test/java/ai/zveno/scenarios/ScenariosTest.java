@@ -181,4 +181,15 @@ class ScenariosTest {
         () -> client.chat().send(SendChatRequest.builder().model("m/x").messages(HI).build()));
     assertEquals(402, err.statusCode());
   }
+
+  @Test
+  void modelProvidersListRoutesWithPrices() throws Exception {
+    server.enqueue(new MockResponse().setHeader("Content-Type", "application/json").setBody(
+        "{\"model_id\":\"1\",\"model_slug\":\"a/b\",\"model_name\":\"B\",\"providers\":[{\"id\":\"p\",\"provider\":\"x\","
+            + "\"provider_model_id\":\"c\",\"updated_at\":\"x\",\"routes\":[{\"provider\":\"DeepInfra\","
+            + "\"pricing\":{\"base\":{\"prompt_per_1k\":\"0.3\",\"completion_per_1k\":\"1.5\"}}}]}]}"));
+    var route = client.models().listProviders("a", "b").getProviders().get(0).getRoutes().get().get(0);
+    assertEquals("DeepInfra", route.getProvider());
+    assertEquals("0.3", route.getPricing().getBase().getPromptPer1K());
+  }
 }

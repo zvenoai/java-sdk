@@ -57,7 +57,7 @@ public final class ModelProviderResponse {
 
   private final String updatedAt;
 
-  private final Optional<List<ModelEndpoint>> endpoints;
+  private final Optional<List<ModelRoute>> routes;
 
   private final Map<String, Object> additionalProperties;
 
@@ -67,7 +67,7 @@ public final class ModelProviderResponse {
       Optional<Boolean> supportsStreaming, Optional<Boolean> supportsTools,
       Optional<Boolean> supportsResponseFormat, Optional<String> quantization,
       Optional<String> dataRetentionPolicy, Optional<List<String>> supportedParameters,
-      String updatedAt, Optional<List<ModelEndpoint>> endpoints,
+      String updatedAt, Optional<List<ModelRoute>> routes,
       Map<String, Object> additionalProperties) {
     this.id = id;
     this.provider = provider;
@@ -83,7 +83,7 @@ public final class ModelProviderResponse {
     this.dataRetentionPolicy = dataRetentionPolicy;
     this.supportedParameters = supportedParameters;
     this.updatedAt = updatedAt;
-    this.endpoints = endpoints;
+    this.routes = routes;
     this.additionalProperties = additionalProperties;
   }
 
@@ -200,12 +200,11 @@ public final class ModelProviderResponse {
   }
 
   /**
-   * @return Маршруты транспорта: регионы и классы обслуживания со своими ценами.
-   * Отсутствует у транспортов, маршруты которых не различаются
+   * @return Поставщики за этим провайдером, каждый со своими ценами. Имя поставщика можно передать в provider.order. Отсутствует, если провайдер отдаёт модель сам
    */
-  @JsonProperty("endpoints")
-  public Optional<List<ModelEndpoint>> getEndpoints() {
-    return endpoints;
+  @JsonProperty("routes")
+  public Optional<List<ModelRoute>> getRoutes() {
+    return routes;
   }
 
   @java.lang.Override
@@ -220,12 +219,12 @@ public final class ModelProviderResponse {
   }
 
   private boolean equalTo(ModelProviderResponse other) {
-    return id.equals(other.id) && provider.equals(other.provider) && providerModelId.equals(other.providerModelId) && priceInPer1K.equals(other.priceInPer1K) && priceOutPer1K.equals(other.priceOutPer1K) && pricing.equals(other.pricing) && medianLatencyMs.equals(other.medianLatencyMs) && supportsStreaming.equals(other.supportsStreaming) && supportsTools.equals(other.supportsTools) && supportsResponseFormat.equals(other.supportsResponseFormat) && quantization.equals(other.quantization) && dataRetentionPolicy.equals(other.dataRetentionPolicy) && supportedParameters.equals(other.supportedParameters) && updatedAt.equals(other.updatedAt) && endpoints.equals(other.endpoints);
+    return id.equals(other.id) && provider.equals(other.provider) && providerModelId.equals(other.providerModelId) && priceInPer1K.equals(other.priceInPer1K) && priceOutPer1K.equals(other.priceOutPer1K) && pricing.equals(other.pricing) && medianLatencyMs.equals(other.medianLatencyMs) && supportsStreaming.equals(other.supportsStreaming) && supportsTools.equals(other.supportsTools) && supportsResponseFormat.equals(other.supportsResponseFormat) && quantization.equals(other.quantization) && dataRetentionPolicy.equals(other.dataRetentionPolicy) && supportedParameters.equals(other.supportedParameters) && updatedAt.equals(other.updatedAt) && routes.equals(other.routes);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.id, this.provider, this.providerModelId, this.priceInPer1K, this.priceOutPer1K, this.pricing, this.medianLatencyMs, this.supportsStreaming, this.supportsTools, this.supportsResponseFormat, this.quantization, this.dataRetentionPolicy, this.supportedParameters, this.updatedAt, this.endpoints);
+    return Objects.hash(this.id, this.provider, this.providerModelId, this.priceInPer1K, this.priceOutPer1K, this.pricing, this.medianLatencyMs, this.supportsStreaming, this.supportsTools, this.supportsResponseFormat, this.quantization, this.dataRetentionPolicy, this.supportedParameters, this.updatedAt, this.routes);
   }
 
   @java.lang.Override
@@ -345,12 +344,11 @@ public final class ModelProviderResponse {
     _FinalStage supportedParameters(List<String> supportedParameters);
 
     /**
-     * <p>Маршруты транспорта: регионы и классы обслуживания со своими ценами.
-     * Отсутствует у транспортов, маршруты которых не различаются</p>
+     * <p>Поставщики за этим провайдером, каждый со своими ценами. Имя поставщика можно передать в provider.order. Отсутствует, если провайдер отдаёт модель сам</p>
      */
-    _FinalStage endpoints(Optional<List<ModelEndpoint>> endpoints);
+    _FinalStage routes(Optional<List<ModelRoute>> routes);
 
-    _FinalStage endpoints(List<ModelEndpoint> endpoints);
+    _FinalStage routes(List<ModelRoute> routes);
   }
 
   @JsonIgnoreProperties(
@@ -365,7 +363,7 @@ public final class ModelProviderResponse {
 
     private String updatedAt;
 
-    private Optional<List<ModelEndpoint>> endpoints = Optional.empty();
+    private Optional<List<ModelRoute>> routes = Optional.empty();
 
     private Optional<List<String>> supportedParameters = Optional.empty();
 
@@ -408,7 +406,7 @@ public final class ModelProviderResponse {
       dataRetentionPolicy(other.getDataRetentionPolicy());
       supportedParameters(other.getSupportedParameters());
       updatedAt(other.getUpdatedAt());
-      endpoints(other.getEndpoints());
+      routes(other.getRoutes());
       return this;
     }
 
@@ -457,27 +455,25 @@ public final class ModelProviderResponse {
     }
 
     /**
-     * <p>Маршруты транспорта: регионы и классы обслуживания со своими ценами.
-     * Отсутствует у транспортов, маршруты которых не различаются</p>
+     * <p>Поставщики за этим провайдером, каждый со своими ценами. Имя поставщика можно передать в provider.order. Отсутствует, если провайдер отдаёт модель сам</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override
-    public _FinalStage endpoints(List<ModelEndpoint> endpoints) {
-      this.endpoints = Optional.ofNullable(endpoints);
+    public _FinalStage routes(List<ModelRoute> routes) {
+      this.routes = Optional.ofNullable(routes);
       return this;
     }
 
     /**
-     * <p>Маршруты транспорта: регионы и классы обслуживания со своими ценами.
-     * Отсутствует у транспортов, маршруты которых не различаются</p>
+     * <p>Поставщики за этим провайдером, каждый со своими ценами. Имя поставщика можно передать в provider.order. Отсутствует, если провайдер отдаёт модель сам</p>
      */
     @java.lang.Override
     @JsonSetter(
-        value = "endpoints",
+        value = "routes",
         nulls = Nulls.SKIP
     )
-    public _FinalStage endpoints(Optional<List<ModelEndpoint>> endpoints) {
-      this.endpoints = endpoints;
+    public _FinalStage routes(Optional<List<ModelRoute>> routes) {
+      this.routes = routes;
       return this;
     }
 
@@ -713,12 +709,12 @@ public final class ModelProviderResponse {
 
     @java.lang.Override
     public ModelProviderResponse build() {
-      return new ModelProviderResponse(id, provider, providerModelId, priceInPer1K, priceOutPer1K, pricing, medianLatencyMs, supportsStreaming, supportsTools, supportsResponseFormat, quantization, dataRetentionPolicy, supportedParameters, updatedAt, endpoints, additionalProperties);
+      return new ModelProviderResponse(id, provider, providerModelId, priceInPer1K, priceOutPer1K, pricing, medianLatencyMs, supportsStreaming, supportsTools, supportsResponseFormat, quantization, dataRetentionPolicy, supportedParameters, updatedAt, routes, additionalProperties);
     }
 
     @JsonAnySetter
     private void putAdditionalPropertyFromJson(String key, Object value) {
-      if (key.equalsIgnoreCase("id") || key.equalsIgnoreCase("provider") || key.equalsIgnoreCase("provider_model_id") || key.equalsIgnoreCase("price_in_per_1k") || key.equalsIgnoreCase("price_out_per_1k") || key.equalsIgnoreCase("pricing") || key.equalsIgnoreCase("median_latency_ms") || key.equalsIgnoreCase("supports_streaming") || key.equalsIgnoreCase("supports_tools") || key.equalsIgnoreCase("supports_response_format") || key.equalsIgnoreCase("quantization") || key.equalsIgnoreCase("data_retention_policy") || key.equalsIgnoreCase("supported_parameters") || key.equalsIgnoreCase("updated_at") || key.equalsIgnoreCase("endpoints")) {
+      if (key.equalsIgnoreCase("id") || key.equalsIgnoreCase("provider") || key.equalsIgnoreCase("provider_model_id") || key.equalsIgnoreCase("price_in_per_1k") || key.equalsIgnoreCase("price_out_per_1k") || key.equalsIgnoreCase("pricing") || key.equalsIgnoreCase("median_latency_ms") || key.equalsIgnoreCase("supports_streaming") || key.equalsIgnoreCase("supports_tools") || key.equalsIgnoreCase("supports_response_format") || key.equalsIgnoreCase("quantization") || key.equalsIgnoreCase("data_retention_policy") || key.equalsIgnoreCase("supported_parameters") || key.equalsIgnoreCase("updated_at") || key.equalsIgnoreCase("routes")) {
         return;
       }
       this.additionalProperties.put(key, value);

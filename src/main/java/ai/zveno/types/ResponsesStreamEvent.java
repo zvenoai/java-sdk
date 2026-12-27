@@ -49,6 +49,24 @@ public final class ResponsesStreamEvent {
 
   private final Optional<ResponsesUsage> usage;
 
+  private final Optional<String> itemId;
+
+  private final Optional<String> text;
+
+  private final Optional<String> refusal;
+
+  private final Optional<String> arguments;
+
+  private final Optional<Integer> summaryIndex;
+
+  private final Optional<Object> annotation;
+
+  private final Optional<Integer> annotationIndex;
+
+  private final Optional<String> code;
+
+  private final Optional<String> message;
+
   private final Map<String, Object> additionalProperties;
 
   private ResponsesStreamEvent(String type, Optional<Integer> sequenceNumber,
@@ -56,6 +74,9 @@ public final class ResponsesStreamEvent {
       Optional<Integer> outputIndex, Optional<Integer> contentIndex,
       Optional<ResponsesOutputItem> item, Optional<ResponsesContentPart> part,
       Optional<String> delta, Optional<Object> logprobs, Optional<ResponsesUsage> usage,
+      Optional<String> itemId, Optional<String> text, Optional<String> refusal,
+      Optional<String> arguments, Optional<Integer> summaryIndex, Optional<Object> annotation,
+      Optional<Integer> annotationIndex, Optional<String> code, Optional<String> message,
       Map<String, Object> additionalProperties) {
     this.type = type;
     this.sequenceNumber = sequenceNumber;
@@ -68,6 +89,15 @@ public final class ResponsesStreamEvent {
     this.delta = delta;
     this.logprobs = logprobs;
     this.usage = usage;
+    this.itemId = itemId;
+    this.text = text;
+    this.refusal = refusal;
+    this.arguments = arguments;
+    this.summaryIndex = summaryIndex;
+    this.annotation = annotation;
+    this.annotationIndex = annotationIndex;
+    this.code = code;
+    this.message = message;
     this.additionalProperties = additionalProperties;
   }
 
@@ -159,6 +189,78 @@ public final class ResponsesStreamEvent {
     return usage;
   }
 
+  /**
+   * @return ID элемента output, к которому относится событие
+   */
+  @JsonProperty("item_id")
+  public Optional<String> getItemId() {
+    return itemId;
+  }
+
+  /**
+   * @return Полный текст (для output_text.done, reasoning_text.done)
+   */
+  @JsonProperty("text")
+  public Optional<String> getText() {
+    return text;
+  }
+
+  /**
+   * @return Полный текст отказа (для refusal.done)
+   */
+  @JsonProperty("refusal")
+  public Optional<String> getRefusal() {
+    return refusal;
+  }
+
+  /**
+   * @return Полные JSON-аргументы (для function_call_arguments.done)
+   */
+  @JsonProperty("arguments")
+  public Optional<String> getArguments() {
+    return arguments;
+  }
+
+  /**
+   * @return Индекс части summary (для событий reasoning_summary)
+   */
+  @JsonProperty("summary_index")
+  public Optional<Integer> getSummaryIndex() {
+    return summaryIndex;
+  }
+
+  /**
+   * @return Аннотация (для output_text.annotation.added)
+   */
+  @JsonProperty("annotation")
+  public Optional<Object> getAnnotation() {
+    return annotation;
+  }
+
+  /**
+   * @return Индекс аннотации (для output_text.annotation.added)
+   */
+  @JsonProperty("annotation_index")
+  public Optional<Integer> getAnnotationIndex() {
+    return annotationIndex;
+  }
+
+  /**
+   * @return Код ошибки (для события error)
+   */
+  @JsonProperty("code")
+  public Optional<String> getCode() {
+    return code;
+  }
+
+  /**
+   * @return Текст ошибки (для события error)
+   */
+  @JsonProperty("message")
+  public Optional<String> getMessage() {
+    return message;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -171,12 +273,12 @@ public final class ResponsesStreamEvent {
   }
 
   private boolean equalTo(ResponsesStreamEvent other) {
-    return type.equals(other.type) && sequenceNumber.equals(other.sequenceNumber) && response.equals(other.response) && error.equals(other.error) && outputIndex.equals(other.outputIndex) && contentIndex.equals(other.contentIndex) && item.equals(other.item) && part.equals(other.part) && delta.equals(other.delta) && logprobs.equals(other.logprobs) && usage.equals(other.usage);
+    return type.equals(other.type) && sequenceNumber.equals(other.sequenceNumber) && response.equals(other.response) && error.equals(other.error) && outputIndex.equals(other.outputIndex) && contentIndex.equals(other.contentIndex) && item.equals(other.item) && part.equals(other.part) && delta.equals(other.delta) && logprobs.equals(other.logprobs) && usage.equals(other.usage) && itemId.equals(other.itemId) && text.equals(other.text) && refusal.equals(other.refusal) && arguments.equals(other.arguments) && summaryIndex.equals(other.summaryIndex) && annotation.equals(other.annotation) && annotationIndex.equals(other.annotationIndex) && code.equals(other.code) && message.equals(other.message);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.type, this.sequenceNumber, this.response, this.error, this.outputIndex, this.contentIndex, this.item, this.part, this.delta, this.logprobs, this.usage);
+    return Objects.hash(this.type, this.sequenceNumber, this.response, this.error, this.outputIndex, this.contentIndex, this.item, this.part, this.delta, this.logprobs, this.usage, this.itemId, this.text, this.refusal, this.arguments, this.summaryIndex, this.annotation, this.annotationIndex, this.code, this.message);
   }
 
   @java.lang.Override
@@ -273,6 +375,69 @@ public final class ResponsesStreamEvent {
     _FinalStage usage(Optional<ResponsesUsage> usage);
 
     _FinalStage usage(ResponsesUsage usage);
+
+    /**
+     * <p>ID элемента output, к которому относится событие</p>
+     */
+    _FinalStage itemId(Optional<String> itemId);
+
+    _FinalStage itemId(String itemId);
+
+    /**
+     * <p>Полный текст (для output_text.done, reasoning_text.done)</p>
+     */
+    _FinalStage text(Optional<String> text);
+
+    _FinalStage text(String text);
+
+    /**
+     * <p>Полный текст отказа (для refusal.done)</p>
+     */
+    _FinalStage refusal(Optional<String> refusal);
+
+    _FinalStage refusal(String refusal);
+
+    /**
+     * <p>Полные JSON-аргументы (для function_call_arguments.done)</p>
+     */
+    _FinalStage arguments(Optional<String> arguments);
+
+    _FinalStage arguments(String arguments);
+
+    /**
+     * <p>Индекс части summary (для событий reasoning_summary)</p>
+     */
+    _FinalStage summaryIndex(Optional<Integer> summaryIndex);
+
+    _FinalStage summaryIndex(Integer summaryIndex);
+
+    /**
+     * <p>Аннотация (для output_text.annotation.added)</p>
+     */
+    _FinalStage annotation(Optional<Object> annotation);
+
+    _FinalStage annotation(Object annotation);
+
+    /**
+     * <p>Индекс аннотации (для output_text.annotation.added)</p>
+     */
+    _FinalStage annotationIndex(Optional<Integer> annotationIndex);
+
+    _FinalStage annotationIndex(Integer annotationIndex);
+
+    /**
+     * <p>Код ошибки (для события error)</p>
+     */
+    _FinalStage code(Optional<String> code);
+
+    _FinalStage code(String code);
+
+    /**
+     * <p>Текст ошибки (для события error)</p>
+     */
+    _FinalStage message(Optional<String> message);
+
+    _FinalStage message(String message);
   }
 
   @JsonIgnoreProperties(
@@ -280,6 +445,24 @@ public final class ResponsesStreamEvent {
   )
   public static final class Builder implements TypeStage, _FinalStage {
     private String type;
+
+    private Optional<String> message = Optional.empty();
+
+    private Optional<String> code = Optional.empty();
+
+    private Optional<Integer> annotationIndex = Optional.empty();
+
+    private Optional<Object> annotation = Optional.empty();
+
+    private Optional<Integer> summaryIndex = Optional.empty();
+
+    private Optional<String> arguments = Optional.empty();
+
+    private Optional<String> refusal = Optional.empty();
+
+    private Optional<String> text = Optional.empty();
+
+    private Optional<String> itemId = Optional.empty();
 
     private Optional<ResponsesUsage> usage = Optional.empty();
 
@@ -319,6 +502,15 @@ public final class ResponsesStreamEvent {
       delta(other.getDelta());
       logprobs(other.getLogprobs());
       usage(other.getUsage());
+      itemId(other.getItemId());
+      text(other.getText());
+      refusal(other.getRefusal());
+      arguments(other.getArguments());
+      summaryIndex(other.getSummaryIndex());
+      annotation(other.getAnnotation());
+      annotationIndex(other.getAnnotationIndex());
+      code(other.getCode());
+      message(other.getMessage());
       return this;
     }
 
@@ -330,6 +522,213 @@ public final class ResponsesStreamEvent {
     @JsonSetter("type")
     public _FinalStage type(@NotNull String type) {
       this.type = Objects.requireNonNull(type, "type must not be null");
+      return this;
+    }
+
+    /**
+     * <p>Текст ошибки (для события error)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage message(String message) {
+      this.message = Optional.ofNullable(message);
+      return this;
+    }
+
+    /**
+     * <p>Текст ошибки (для события error)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "message",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage message(Optional<String> message) {
+      this.message = message;
+      return this;
+    }
+
+    /**
+     * <p>Код ошибки (для события error)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage code(String code) {
+      this.code = Optional.ofNullable(code);
+      return this;
+    }
+
+    /**
+     * <p>Код ошибки (для события error)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "code",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage code(Optional<String> code) {
+      this.code = code;
+      return this;
+    }
+
+    /**
+     * <p>Индекс аннотации (для output_text.annotation.added)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage annotationIndex(Integer annotationIndex) {
+      this.annotationIndex = Optional.ofNullable(annotationIndex);
+      return this;
+    }
+
+    /**
+     * <p>Индекс аннотации (для output_text.annotation.added)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "annotation_index",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage annotationIndex(Optional<Integer> annotationIndex) {
+      this.annotationIndex = annotationIndex;
+      return this;
+    }
+
+    /**
+     * <p>Аннотация (для output_text.annotation.added)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage annotation(Object annotation) {
+      this.annotation = Optional.ofNullable(annotation);
+      return this;
+    }
+
+    /**
+     * <p>Аннотация (для output_text.annotation.added)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "annotation",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage annotation(Optional<Object> annotation) {
+      this.annotation = annotation;
+      return this;
+    }
+
+    /**
+     * <p>Индекс части summary (для событий reasoning_summary)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage summaryIndex(Integer summaryIndex) {
+      this.summaryIndex = Optional.ofNullable(summaryIndex);
+      return this;
+    }
+
+    /**
+     * <p>Индекс части summary (для событий reasoning_summary)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "summary_index",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage summaryIndex(Optional<Integer> summaryIndex) {
+      this.summaryIndex = summaryIndex;
+      return this;
+    }
+
+    /**
+     * <p>Полные JSON-аргументы (для function_call_arguments.done)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage arguments(String arguments) {
+      this.arguments = Optional.ofNullable(arguments);
+      return this;
+    }
+
+    /**
+     * <p>Полные JSON-аргументы (для function_call_arguments.done)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "arguments",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage arguments(Optional<String> arguments) {
+      this.arguments = arguments;
+      return this;
+    }
+
+    /**
+     * <p>Полный текст отказа (для refusal.done)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage refusal(String refusal) {
+      this.refusal = Optional.ofNullable(refusal);
+      return this;
+    }
+
+    /**
+     * <p>Полный текст отказа (для refusal.done)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "refusal",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage refusal(Optional<String> refusal) {
+      this.refusal = refusal;
+      return this;
+    }
+
+    /**
+     * <p>Полный текст (для output_text.done, reasoning_text.done)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage text(String text) {
+      this.text = Optional.ofNullable(text);
+      return this;
+    }
+
+    /**
+     * <p>Полный текст (для output_text.done, reasoning_text.done)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "text",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage text(Optional<String> text) {
+      this.text = text;
+      return this;
+    }
+
+    /**
+     * <p>ID элемента output, к которому относится событие</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage itemId(String itemId) {
+      this.itemId = Optional.ofNullable(itemId);
+      return this;
+    }
+
+    /**
+     * <p>ID элемента output, к которому относится событие</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "item_id",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage itemId(Optional<String> itemId) {
+      this.itemId = itemId;
       return this;
     }
 
@@ -565,12 +964,12 @@ public final class ResponsesStreamEvent {
 
     @java.lang.Override
     public ResponsesStreamEvent build() {
-      return new ResponsesStreamEvent(type, sequenceNumber, response, error, outputIndex, contentIndex, item, part, delta, logprobs, usage, additionalProperties);
+      return new ResponsesStreamEvent(type, sequenceNumber, response, error, outputIndex, contentIndex, item, part, delta, logprobs, usage, itemId, text, refusal, arguments, summaryIndex, annotation, annotationIndex, code, message, additionalProperties);
     }
 
     @JsonAnySetter
     private void putAdditionalPropertyFromJson(String key, Object value) {
-      if (key.equalsIgnoreCase("type") || key.equalsIgnoreCase("sequence_number") || key.equalsIgnoreCase("response") || key.equalsIgnoreCase("error") || key.equalsIgnoreCase("output_index") || key.equalsIgnoreCase("content_index") || key.equalsIgnoreCase("item") || key.equalsIgnoreCase("part") || key.equalsIgnoreCase("delta") || key.equalsIgnoreCase("logprobs") || key.equalsIgnoreCase("usage")) {
+      if (key.equalsIgnoreCase("type") || key.equalsIgnoreCase("sequence_number") || key.equalsIgnoreCase("response") || key.equalsIgnoreCase("error") || key.equalsIgnoreCase("output_index") || key.equalsIgnoreCase("content_index") || key.equalsIgnoreCase("item") || key.equalsIgnoreCase("part") || key.equalsIgnoreCase("delta") || key.equalsIgnoreCase("logprobs") || key.equalsIgnoreCase("usage") || key.equalsIgnoreCase("item_id") || key.equalsIgnoreCase("text") || key.equalsIgnoreCase("refusal") || key.equalsIgnoreCase("arguments") || key.equalsIgnoreCase("summary_index") || key.equalsIgnoreCase("annotation") || key.equalsIgnoreCase("annotation_index") || key.equalsIgnoreCase("code") || key.equalsIgnoreCase("message")) {
         return;
       }
       this.additionalProperties.put(key, value);

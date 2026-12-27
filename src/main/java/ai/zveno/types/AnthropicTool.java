@@ -17,6 +17,7 @@ import java.lang.Integer;
 import java.lang.Object;
 import java.lang.String;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -31,7 +32,7 @@ public final class AnthropicTool {
 
   private final Optional<String> description;
 
-  private final AnthropicToolInputSchema inputSchema;
+  private final Optional<AnthropicToolInputSchema> inputSchema;
 
   private final Optional<AnthropicCacheControl> cacheControl;
 
@@ -41,12 +42,19 @@ public final class AnthropicTool {
 
   private final Optional<Integer> displayHeightPx;
 
+  private final Optional<Integer> maxUses;
+
+  private final Optional<List<String>> allowedDomains;
+
+  private final Optional<List<String>> blockedDomains;
+
   private final Map<String, Object> additionalProperties;
 
   private AnthropicTool(String name, Optional<String> description,
-      AnthropicToolInputSchema inputSchema, Optional<AnthropicCacheControl> cacheControl,
+      Optional<AnthropicToolInputSchema> inputSchema, Optional<AnthropicCacheControl> cacheControl,
       Optional<String> type, Optional<Integer> displayWidthPx, Optional<Integer> displayHeightPx,
-      Map<String, Object> additionalProperties) {
+      Optional<Integer> maxUses, Optional<List<String>> allowedDomains,
+      Optional<List<String>> blockedDomains, Map<String, Object> additionalProperties) {
     this.name = name;
     this.description = description;
     this.inputSchema = inputSchema;
@@ -54,6 +62,9 @@ public final class AnthropicTool {
     this.type = type;
     this.displayWidthPx = displayWidthPx;
     this.displayHeightPx = displayHeightPx;
+    this.maxUses = maxUses;
+    this.allowedDomains = allowedDomains;
+    this.blockedDomains = blockedDomains;
     this.additionalProperties = additionalProperties;
   }
 
@@ -77,7 +88,7 @@ public final class AnthropicTool {
    * @return JSON Schema входных параметров
    */
   @JsonProperty("input_schema")
-  public AnthropicToolInputSchema getInputSchema() {
+  public Optional<AnthropicToolInputSchema> getInputSchema() {
     return inputSchema;
   }
 
@@ -113,6 +124,30 @@ public final class AnthropicTool {
     return displayHeightPx;
   }
 
+  /**
+   * @return Предел поисков за запрос (для web_search_…)
+   */
+  @JsonProperty("max_uses")
+  public Optional<Integer> getMaxUses() {
+    return maxUses;
+  }
+
+  /**
+   * @return Искать только на этих доменах (для web_search_…)
+   */
+  @JsonProperty("allowed_domains")
+  public Optional<List<String>> getAllowedDomains() {
+    return allowedDomains;
+  }
+
+  /**
+   * @return Не искать на этих доменах (для web_search_…)
+   */
+  @JsonProperty("blocked_domains")
+  public Optional<List<String>> getBlockedDomains() {
+    return blockedDomains;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -125,12 +160,12 @@ public final class AnthropicTool {
   }
 
   private boolean equalTo(AnthropicTool other) {
-    return name.equals(other.name) && description.equals(other.description) && inputSchema.equals(other.inputSchema) && cacheControl.equals(other.cacheControl) && type.equals(other.type) && displayWidthPx.equals(other.displayWidthPx) && displayHeightPx.equals(other.displayHeightPx);
+    return name.equals(other.name) && description.equals(other.description) && inputSchema.equals(other.inputSchema) && cacheControl.equals(other.cacheControl) && type.equals(other.type) && displayWidthPx.equals(other.displayWidthPx) && displayHeightPx.equals(other.displayHeightPx) && maxUses.equals(other.maxUses) && allowedDomains.equals(other.allowedDomains) && blockedDomains.equals(other.blockedDomains);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.name, this.description, this.inputSchema, this.cacheControl, this.type, this.displayWidthPx, this.displayHeightPx);
+    return Objects.hash(this.name, this.description, this.inputSchema, this.cacheControl, this.type, this.displayWidthPx, this.displayHeightPx, this.maxUses, this.allowedDomains, this.blockedDomains);
   }
 
   @java.lang.Override
@@ -146,16 +181,9 @@ public final class AnthropicTool {
     /**
      * <p>Имя инструмента</p>
      */
-    InputSchemaStage name(@NotNull String name);
+    _FinalStage name(@NotNull String name);
 
     Builder from(AnthropicTool other);
-  }
-
-  public interface InputSchemaStage {
-    /**
-     * <p>JSON Schema входных параметров</p>
-     */
-    _FinalStage inputSchema(@NotNull AnthropicToolInputSchema inputSchema);
   }
 
   public interface _FinalStage {
@@ -171,6 +199,13 @@ public final class AnthropicTool {
     _FinalStage description(Optional<String> description);
 
     _FinalStage description(String description);
+
+    /**
+     * <p>JSON Schema входных параметров</p>
+     */
+    _FinalStage inputSchema(Optional<AnthropicToolInputSchema> inputSchema);
+
+    _FinalStage inputSchema(AnthropicToolInputSchema inputSchema);
 
     /**
      * <p>Настройка кэширования</p>
@@ -199,15 +234,40 @@ public final class AnthropicTool {
     _FinalStage displayHeightPx(Optional<Integer> displayHeightPx);
 
     _FinalStage displayHeightPx(Integer displayHeightPx);
+
+    /**
+     * <p>Предел поисков за запрос (для web_search_…)</p>
+     */
+    _FinalStage maxUses(Optional<Integer> maxUses);
+
+    _FinalStage maxUses(Integer maxUses);
+
+    /**
+     * <p>Искать только на этих доменах (для web_search_…)</p>
+     */
+    _FinalStage allowedDomains(Optional<List<String>> allowedDomains);
+
+    _FinalStage allowedDomains(List<String> allowedDomains);
+
+    /**
+     * <p>Не искать на этих доменах (для web_search_…)</p>
+     */
+    _FinalStage blockedDomains(Optional<List<String>> blockedDomains);
+
+    _FinalStage blockedDomains(List<String> blockedDomains);
   }
 
   @JsonIgnoreProperties(
       ignoreUnknown = true
   )
-  public static final class Builder implements NameStage, InputSchemaStage, _FinalStage {
+  public static final class Builder implements NameStage, _FinalStage {
     private String name;
 
-    private AnthropicToolInputSchema inputSchema;
+    private Optional<List<String>> blockedDomains = Optional.empty();
+
+    private Optional<List<String>> allowedDomains = Optional.empty();
+
+    private Optional<Integer> maxUses = Optional.empty();
 
     private Optional<Integer> displayHeightPx = Optional.empty();
 
@@ -216,6 +276,8 @@ public final class AnthropicTool {
     private Optional<String> type = Optional.empty();
 
     private Optional<AnthropicCacheControl> cacheControl = Optional.empty();
+
+    private Optional<AnthropicToolInputSchema> inputSchema = Optional.empty();
 
     private Optional<String> description = Optional.empty();
 
@@ -233,6 +295,9 @@ public final class AnthropicTool {
       type(other.getType());
       displayWidthPx(other.getDisplayWidthPx());
       displayHeightPx(other.getDisplayHeightPx());
+      maxUses(other.getMaxUses());
+      allowedDomains(other.getAllowedDomains());
+      blockedDomains(other.getBlockedDomains());
       return this;
     }
 
@@ -242,19 +307,77 @@ public final class AnthropicTool {
      */
     @java.lang.Override
     @JsonSetter("name")
-    public InputSchemaStage name(@NotNull String name) {
+    public _FinalStage name(@NotNull String name) {
       this.name = Objects.requireNonNull(name, "name must not be null");
       return this;
     }
 
     /**
-     * <p>JSON Schema входных параметров</p>
+     * <p>Не искать на этих доменах (для web_search_…)</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override
-    @JsonSetter("input_schema")
-    public _FinalStage inputSchema(@NotNull AnthropicToolInputSchema inputSchema) {
-      this.inputSchema = Objects.requireNonNull(inputSchema, "inputSchema must not be null");
+    public _FinalStage blockedDomains(List<String> blockedDomains) {
+      this.blockedDomains = Optional.ofNullable(blockedDomains);
+      return this;
+    }
+
+    /**
+     * <p>Не искать на этих доменах (для web_search_…)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "blocked_domains",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage blockedDomains(Optional<List<String>> blockedDomains) {
+      this.blockedDomains = blockedDomains;
+      return this;
+    }
+
+    /**
+     * <p>Искать только на этих доменах (для web_search_…)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage allowedDomains(List<String> allowedDomains) {
+      this.allowedDomains = Optional.ofNullable(allowedDomains);
+      return this;
+    }
+
+    /**
+     * <p>Искать только на этих доменах (для web_search_…)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "allowed_domains",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage allowedDomains(Optional<List<String>> allowedDomains) {
+      this.allowedDomains = allowedDomains;
+      return this;
+    }
+
+    /**
+     * <p>Предел поисков за запрос (для web_search_…)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage maxUses(Integer maxUses) {
+      this.maxUses = Optional.ofNullable(maxUses);
+      return this;
+    }
+
+    /**
+     * <p>Предел поисков за запрос (для web_search_…)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "max_uses",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage maxUses(Optional<Integer> maxUses) {
+      this.maxUses = maxUses;
       return this;
     }
 
@@ -351,6 +474,29 @@ public final class AnthropicTool {
     }
 
     /**
+     * <p>JSON Schema входных параметров</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage inputSchema(AnthropicToolInputSchema inputSchema) {
+      this.inputSchema = Optional.ofNullable(inputSchema);
+      return this;
+    }
+
+    /**
+     * <p>JSON Schema входных параметров</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "input_schema",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage inputSchema(Optional<AnthropicToolInputSchema> inputSchema) {
+      this.inputSchema = inputSchema;
+      return this;
+    }
+
+    /**
      * <p>Описание инструмента</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
@@ -375,12 +521,12 @@ public final class AnthropicTool {
 
     @java.lang.Override
     public AnthropicTool build() {
-      return new AnthropicTool(name, description, inputSchema, cacheControl, type, displayWidthPx, displayHeightPx, additionalProperties);
+      return new AnthropicTool(name, description, inputSchema, cacheControl, type, displayWidthPx, displayHeightPx, maxUses, allowedDomains, blockedDomains, additionalProperties);
     }
 
     @JsonAnySetter
     private void putAdditionalPropertyFromJson(String key, Object value) {
-      if (key.equalsIgnoreCase("name") || key.equalsIgnoreCase("description") || key.equalsIgnoreCase("input_schema") || key.equalsIgnoreCase("cache_control") || key.equalsIgnoreCase("type") || key.equalsIgnoreCase("display_width_px") || key.equalsIgnoreCase("display_height_px")) {
+      if (key.equalsIgnoreCase("name") || key.equalsIgnoreCase("description") || key.equalsIgnoreCase("input_schema") || key.equalsIgnoreCase("cache_control") || key.equalsIgnoreCase("type") || key.equalsIgnoreCase("display_width_px") || key.equalsIgnoreCase("display_height_px") || key.equalsIgnoreCase("max_uses") || key.equalsIgnoreCase("allowed_domains") || key.equalsIgnoreCase("blocked_domains")) {
         return;
       }
       this.additionalProperties.put(key, value);

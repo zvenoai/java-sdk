@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import java.lang.Boolean;
 import java.lang.Double;
 import java.lang.Integer;
 import java.lang.Object;
@@ -58,13 +59,27 @@ public final class ResponsesResponse {
 
   private final Optional<Integer> maxOutputTokens;
 
+  private final Optional<String> serviceTier;
+
+  private final Optional<Object> reasoning;
+
+  private final Optional<Object> text;
+
+  private final Optional<Object> toolChoice;
+
+  private final Optional<Boolean> parallelToolCalls;
+
+  private final Optional<Object> truncation;
+
   private final Map<String, Object> additionalProperties;
 
   private ResponsesResponse(String id, String object, long createdAt, String status, String model,
       List<ResponsesOutputItem> output, String outputText, Optional<ResponsesUsage> usage,
       Optional<ResponsesError> error, Optional<ResponsesIncompleteDetails> incompleteDetails,
       Optional<Map<String, String>> metadata, Optional<Double> temperature, Optional<Double> topP,
-      Optional<Integer> maxOutputTokens, Map<String, Object> additionalProperties) {
+      Optional<Integer> maxOutputTokens, Optional<String> serviceTier, Optional<Object> reasoning,
+      Optional<Object> text, Optional<Object> toolChoice, Optional<Boolean> parallelToolCalls,
+      Optional<Object> truncation, Map<String, Object> additionalProperties) {
     this.id = id;
     this.object = object;
     this.createdAt = createdAt;
@@ -79,6 +94,12 @@ public final class ResponsesResponse {
     this.temperature = temperature;
     this.topP = topP;
     this.maxOutputTokens = maxOutputTokens;
+    this.serviceTier = serviceTier;
+    this.reasoning = reasoning;
+    this.text = text;
+    this.toolChoice = toolChoice;
+    this.parallelToolCalls = parallelToolCalls;
+    this.truncation = truncation;
     this.additionalProperties = additionalProperties;
   }
 
@@ -194,6 +215,54 @@ public final class ResponsesResponse {
     return maxOutputTokens;
   }
 
+  /**
+   * @return Класс обслуживания, с которым исполнен запрос
+   */
+  @JsonProperty("service_tier")
+  public Optional<String> getServiceTier() {
+    return serviceTier;
+  }
+
+  /**
+   * @return Настройки рассуждений, с которыми исполнен запрос
+   */
+  @JsonProperty("reasoning")
+  public Optional<Object> getReasoning() {
+    return reasoning;
+  }
+
+  /**
+   * @return Настройки формата текста, с которыми исполнен запрос
+   */
+  @JsonProperty("text")
+  public Optional<Object> getText() {
+    return text;
+  }
+
+  /**
+   * @return Настройка выбора инструмента, с которой исполнен запрос
+   */
+  @JsonProperty("tool_choice")
+  public Optional<Object> getToolChoice() {
+    return toolChoice;
+  }
+
+  /**
+   * @return Разрешены ли параллельные вызовы инструментов
+   */
+  @JsonProperty("parallel_tool_calls")
+  public Optional<Boolean> getParallelToolCalls() {
+    return parallelToolCalls;
+  }
+
+  /**
+   * @return Стратегия усечения, с которой исполнен запрос
+   */
+  @JsonProperty("truncation")
+  public Optional<Object> getTruncation() {
+    return truncation;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -206,12 +275,12 @@ public final class ResponsesResponse {
   }
 
   private boolean equalTo(ResponsesResponse other) {
-    return id.equals(other.id) && object.equals(other.object) && createdAt == other.createdAt && status.equals(other.status) && model.equals(other.model) && output.equals(other.output) && outputText.equals(other.outputText) && usage.equals(other.usage) && error.equals(other.error) && incompleteDetails.equals(other.incompleteDetails) && metadata.equals(other.metadata) && temperature.equals(other.temperature) && topP.equals(other.topP) && maxOutputTokens.equals(other.maxOutputTokens);
+    return id.equals(other.id) && object.equals(other.object) && createdAt == other.createdAt && status.equals(other.status) && model.equals(other.model) && output.equals(other.output) && outputText.equals(other.outputText) && usage.equals(other.usage) && error.equals(other.error) && incompleteDetails.equals(other.incompleteDetails) && metadata.equals(other.metadata) && temperature.equals(other.temperature) && topP.equals(other.topP) && maxOutputTokens.equals(other.maxOutputTokens) && serviceTier.equals(other.serviceTier) && reasoning.equals(other.reasoning) && text.equals(other.text) && toolChoice.equals(other.toolChoice) && parallelToolCalls.equals(other.parallelToolCalls) && truncation.equals(other.truncation);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.id, this.object, this.createdAt, this.status, this.model, this.output, this.outputText, this.usage, this.error, this.incompleteDetails, this.metadata, this.temperature, this.topP, this.maxOutputTokens);
+    return Objects.hash(this.id, this.object, this.createdAt, this.status, this.model, this.output, this.outputText, this.usage, this.error, this.incompleteDetails, this.metadata, this.temperature, this.topP, this.maxOutputTokens, this.serviceTier, this.reasoning, this.text, this.toolChoice, this.parallelToolCalls, this.truncation);
   }
 
   @java.lang.Override
@@ -331,6 +400,48 @@ public final class ResponsesResponse {
     _FinalStage maxOutputTokens(Optional<Integer> maxOutputTokens);
 
     _FinalStage maxOutputTokens(Integer maxOutputTokens);
+
+    /**
+     * <p>Класс обслуживания, с которым исполнен запрос</p>
+     */
+    _FinalStage serviceTier(Optional<String> serviceTier);
+
+    _FinalStage serviceTier(String serviceTier);
+
+    /**
+     * <p>Настройки рассуждений, с которыми исполнен запрос</p>
+     */
+    _FinalStage reasoning(Optional<Object> reasoning);
+
+    _FinalStage reasoning(Object reasoning);
+
+    /**
+     * <p>Настройки формата текста, с которыми исполнен запрос</p>
+     */
+    _FinalStage text(Optional<Object> text);
+
+    _FinalStage text(Object text);
+
+    /**
+     * <p>Настройка выбора инструмента, с которой исполнен запрос</p>
+     */
+    _FinalStage toolChoice(Optional<Object> toolChoice);
+
+    _FinalStage toolChoice(Object toolChoice);
+
+    /**
+     * <p>Разрешены ли параллельные вызовы инструментов</p>
+     */
+    _FinalStage parallelToolCalls(Optional<Boolean> parallelToolCalls);
+
+    _FinalStage parallelToolCalls(Boolean parallelToolCalls);
+
+    /**
+     * <p>Стратегия усечения, с которой исполнен запрос</p>
+     */
+    _FinalStage truncation(Optional<Object> truncation);
+
+    _FinalStage truncation(Object truncation);
   }
 
   @JsonIgnoreProperties(
@@ -348,6 +459,18 @@ public final class ResponsesResponse {
     private String model;
 
     private String outputText;
+
+    private Optional<Object> truncation = Optional.empty();
+
+    private Optional<Boolean> parallelToolCalls = Optional.empty();
+
+    private Optional<Object> toolChoice = Optional.empty();
+
+    private Optional<Object> text = Optional.empty();
+
+    private Optional<Object> reasoning = Optional.empty();
+
+    private Optional<String> serviceTier = Optional.empty();
 
     private Optional<Integer> maxOutputTokens = Optional.empty();
 
@@ -386,6 +509,12 @@ public final class ResponsesResponse {
       temperature(other.getTemperature());
       topP(other.getTopP());
       maxOutputTokens(other.getMaxOutputTokens());
+      serviceTier(other.getServiceTier());
+      reasoning(other.getReasoning());
+      text(other.getText());
+      toolChoice(other.getToolChoice());
+      parallelToolCalls(other.getParallelToolCalls());
+      truncation(other.getTruncation());
       return this;
     }
 
@@ -452,6 +581,144 @@ public final class ResponsesResponse {
     @JsonSetter("output_text")
     public _FinalStage outputText(@NotNull String outputText) {
       this.outputText = Objects.requireNonNull(outputText, "outputText must not be null");
+      return this;
+    }
+
+    /**
+     * <p>Стратегия усечения, с которой исполнен запрос</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage truncation(Object truncation) {
+      this.truncation = Optional.ofNullable(truncation);
+      return this;
+    }
+
+    /**
+     * <p>Стратегия усечения, с которой исполнен запрос</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "truncation",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage truncation(Optional<Object> truncation) {
+      this.truncation = truncation;
+      return this;
+    }
+
+    /**
+     * <p>Разрешены ли параллельные вызовы инструментов</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage parallelToolCalls(Boolean parallelToolCalls) {
+      this.parallelToolCalls = Optional.ofNullable(parallelToolCalls);
+      return this;
+    }
+
+    /**
+     * <p>Разрешены ли параллельные вызовы инструментов</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "parallel_tool_calls",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage parallelToolCalls(Optional<Boolean> parallelToolCalls) {
+      this.parallelToolCalls = parallelToolCalls;
+      return this;
+    }
+
+    /**
+     * <p>Настройка выбора инструмента, с которой исполнен запрос</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage toolChoice(Object toolChoice) {
+      this.toolChoice = Optional.ofNullable(toolChoice);
+      return this;
+    }
+
+    /**
+     * <p>Настройка выбора инструмента, с которой исполнен запрос</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "tool_choice",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage toolChoice(Optional<Object> toolChoice) {
+      this.toolChoice = toolChoice;
+      return this;
+    }
+
+    /**
+     * <p>Настройки формата текста, с которыми исполнен запрос</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage text(Object text) {
+      this.text = Optional.ofNullable(text);
+      return this;
+    }
+
+    /**
+     * <p>Настройки формата текста, с которыми исполнен запрос</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "text",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage text(Optional<Object> text) {
+      this.text = text;
+      return this;
+    }
+
+    /**
+     * <p>Настройки рассуждений, с которыми исполнен запрос</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage reasoning(Object reasoning) {
+      this.reasoning = Optional.ofNullable(reasoning);
+      return this;
+    }
+
+    /**
+     * <p>Настройки рассуждений, с которыми исполнен запрос</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "reasoning",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage reasoning(Optional<Object> reasoning) {
+      this.reasoning = reasoning;
+      return this;
+    }
+
+    /**
+     * <p>Класс обслуживания, с которым исполнен запрос</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage serviceTier(String serviceTier) {
+      this.serviceTier = Optional.ofNullable(serviceTier);
+      return this;
+    }
+
+    /**
+     * <p>Класс обслуживания, с которым исполнен запрос</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "service_tier",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage serviceTier(Optional<String> serviceTier) {
+      this.serviceTier = serviceTier;
       return this;
     }
 
@@ -656,12 +923,12 @@ public final class ResponsesResponse {
 
     @java.lang.Override
     public ResponsesResponse build() {
-      return new ResponsesResponse(id, object, createdAt, status, model, output, outputText, usage, error, incompleteDetails, metadata, temperature, topP, maxOutputTokens, additionalProperties);
+      return new ResponsesResponse(id, object, createdAt, status, model, output, outputText, usage, error, incompleteDetails, metadata, temperature, topP, maxOutputTokens, serviceTier, reasoning, text, toolChoice, parallelToolCalls, truncation, additionalProperties);
     }
 
     @JsonAnySetter
     private void putAdditionalPropertyFromJson(String key, Object value) {
-      if (key.equalsIgnoreCase("id") || key.equalsIgnoreCase("object") || key.equalsIgnoreCase("created_at") || key.equalsIgnoreCase("status") || key.equalsIgnoreCase("model") || key.equalsIgnoreCase("output") || key.equalsIgnoreCase("output_text") || key.equalsIgnoreCase("usage") || key.equalsIgnoreCase("error") || key.equalsIgnoreCase("incomplete_details") || key.equalsIgnoreCase("metadata") || key.equalsIgnoreCase("temperature") || key.equalsIgnoreCase("top_p") || key.equalsIgnoreCase("max_output_tokens")) {
+      if (key.equalsIgnoreCase("id") || key.equalsIgnoreCase("object") || key.equalsIgnoreCase("created_at") || key.equalsIgnoreCase("status") || key.equalsIgnoreCase("model") || key.equalsIgnoreCase("output") || key.equalsIgnoreCase("output_text") || key.equalsIgnoreCase("usage") || key.equalsIgnoreCase("error") || key.equalsIgnoreCase("incomplete_details") || key.equalsIgnoreCase("metadata") || key.equalsIgnoreCase("temperature") || key.equalsIgnoreCase("top_p") || key.equalsIgnoreCase("max_output_tokens") || key.equalsIgnoreCase("service_tier") || key.equalsIgnoreCase("reasoning") || key.equalsIgnoreCase("text") || key.equalsIgnoreCase("tool_choice") || key.equalsIgnoreCase("parallel_tool_calls") || key.equalsIgnoreCase("truncation")) {
         return;
       }
       this.additionalProperties.put(key, value);
