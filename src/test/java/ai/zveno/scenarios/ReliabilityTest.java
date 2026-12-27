@@ -17,6 +17,7 @@ import ai.zveno.errors.BadGatewayError;
 import ai.zveno.errors.ForbiddenError;
 import ai.zveno.resources.chat.requests.SendChatRequest;
 import ai.zveno.resources.chat.requests.SendChatStreamRequest;
+import ai.zveno.resources.embeddings.requests.EmbeddingsRequest;
 import ai.zveno.resources.messages.requests.SendMessagesRequest;
 import ai.zveno.resources.responses.requests.SendResponsesRequest;
 import ai.zveno.resources.videos.requests.CreateVideoRequest;
@@ -215,5 +216,15 @@ class ReliabilityTest {
     assertThrows(ZvenoAIException.class, () -> connect(0).chat()
         .sendStream(SendChatStreamRequest.builder().model("m/x").messages(HI).build()).forEach(chunks::add));
     assertEquals(1, chunks.size());
+  }
+
+  @Test
+  void base64EmbeddingIsDecodedToNumbers() throws Exception {
+    server.enqueue(json(200, "{\"object\":\"list\",\"model\":\"m/x\",\"data\":[{\"object\":\"embedding\",\"index\":0,"
+        + "\"embedding\":\"AACAPwAAAL8=\"},{\"object\":\"embedding\",\"index\":1,\"embedding\":[0.25]}]}"));
+    var data = connect(0).embeddings()
+        .generate(EmbeddingsRequest.builder().model("m/x").input("hi").encodingFormat("base64").build()).getData();
+    assertEquals(List.of(1.0, -0.5), data.get(0).getEmbedding());
+    assertEquals(List.of(0.25), data.get(1).getEmbedding());
   }
 }

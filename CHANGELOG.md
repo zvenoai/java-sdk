@@ -19,6 +19,7 @@
 - Requests name the SDK and its version in `User-Agent`; your own value is kept.
 - `null` in a required field of a response no longer fails the call after the request has been paid for.
 - A stream cut by a network error or a timeout throws `ZvenoAIException`. Before, the iteration just ended and the partial answer looked complete.
+- Embeddings requested with `encoding_format: base64` are decoded to numbers; the response used to fail to parse.
 
 ## 0.1.0
 
