@@ -33,6 +33,9 @@ import org.junit.jupiter.api.io.TempDir;
 class FilesTest {
   private static final String FILE = "{\"id\":\"file_1\",\"object\":\"file\",\"bytes\":5,\"created_at\":1766000000,"
       + "\"filename\":\"a.txt\",\"purpose\":\"user_data\",\"status\":\"processed\"}";
+  private static final String CONTAINER = "{\"id\":\"cntr_1\",\"object\":\"container\",\"name\":\"report\",\"created_at\":1,"
+      + "\"status\":\"expired\",\"last_active_at\":1,"
+      + "\"expires_after\":{\"anchor\":\"last_active_at\",\"minutes\":20}}";
   private static final String CONTAINER_FILE = "{\"id\":\"cfile_1\",\"object\":\"container.file\","
       + "\"container_id\":\"cntr_1\",\"bytes\":5,\"created_at\":1766000000,\"path\":\"/home/a.txt\",\"source\":\"user\"}";
 
@@ -86,9 +89,7 @@ class FilesTest {
 
   @Test
   void containerLifecycle() throws Exception {
-    server.enqueue(json(200, "{\"id\":\"cntr_1\",\"object\":\"container\",\"name\":\"report\",\"created_at\":1,"
-        + "\"status\":\"expired\",\"last_active_at\":1,"
-        + "\"expires_after\":{\"anchor\":\"last_active_at\",\"minutes\":20}}"));
+    server.enqueue(json(200, CONTAINER));
     server.enqueue(json(200, CONTAINER_FILE));
     server.enqueue(json(200, FILE));
 
@@ -112,5 +113,29 @@ class FilesTest {
     assertTrue(page.getHasMore());
     assertEquals("/v1/containers/cntr_1/files?limit=1&after=cfile_0", server.takeRequest().getPath());
     assertThrows(NotFoundError.class, () -> client.containers().get("cntr_2"));
+  }
+
+  @Test
+  void containerReadsAndDeletesReachTheirUrls() throws Exception {
+    byte[] data = {0, -1, 10, 13, -128};
+    server.enqueue(json(200, "{\"object\":\"list\",\"data\":[" + CONTAINER + "],\"has_more\":false}"));
+    server.enqueue(json(200, CONTAINER_FILE));
+    server.enqueue(new MockResponse().setHeader("Content-Type", "image/png").setBody(new Buffer().write(data)));
+    server.enqueue(json(200, "{\"id\":\"cfile_1\",\"object\":\"container.file.deleted\",\"deleted\":true}"));
+    server.enqueue(json(200, "{\"id\":\"cntr_1\",\"object\":\"container.deleted\",\"deleted\":true}"));
+
+    assertEquals("cntr_1", client.containers().list().getData().get(0).getId());
+    assertEquals("/home/a.txt", client.containers().files().get("cntr_1", "cfile_1").getPath());
+    try (InputStream content = client.containers().files().getContent("cntr_1", "cfile_1")) {
+      assertArrayEquals(data, content.readAllBytes());
+    }
+    client.containers().files().delete("cntr_1", "cfile_1");
+    client.containers().delete("cntr_1");
+
+    assertEquals("GET /v1/containers HTTP/1.1", server.takeRequest().getRequestLine());
+    assertEquals("GET /v1/containers/cntr_1/files/cfile_1 HTTP/1.1", server.takeRequest().getRequestLine());
+    assertEquals("GET /v1/containers/cntr_1/files/cfile_1/content HTTP/1.1", server.takeRequest().getRequestLine());
+    assertEquals("DELETE /v1/containers/cntr_1/files/cfile_1 HTTP/1.1", server.takeRequest().getRequestLine());
+    assertEquals("DELETE /v1/containers/cntr_1 HTTP/1.1", server.takeRequest().getRequestLine());
   }
 }

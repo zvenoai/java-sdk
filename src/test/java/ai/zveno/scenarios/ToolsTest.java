@@ -1,6 +1,7 @@
 package ai.zveno.scenarios;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ai.zveno.ZvenoAI;
@@ -13,6 +14,9 @@ import ai.zveno.types.AnthropicMessagesResponse;
 import ai.zveno.types.AnthropicTool;
 import ai.zveno.types.AnthropicToolInputSchema;
 import ai.zveno.types.ResponsesStreamEvent;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import okhttp3.mockwebserver.MockResponse;
@@ -110,5 +114,26 @@ class ToolsTest {
     assertEquals("in_progress", events.get(0).getResponse().get().getStatus());
     assertEquals(4, events.get(1).getResponse().get().getUsage().get().getTotalTokens());
     assertEquals("сбой", events.get(2).getResponse().get().getError().get().getMessage());
+  }
+
+  @Test
+  void malformedStreamEventStaysOutOfTheLog() throws Exception {
+    server.enqueue(new MockResponse().setHeader("Content-Type", "text/event-stream").setBody(
+        "data: {\"type\":\"response.output_text.delta\",\"output_index\":\"секретный ответ\"}\n\n"
+            + "data: {\"type\":\"response.output_text.delta\",\"delta\":\"да\"}\n\n"));
+    List<ResponsesStreamEvent> events = new ArrayList<>();
+    ByteArrayOutputStream log = new ByteArrayOutputStream();
+    PrintStream original = System.err;
+    System.setErr(new PrintStream(log, true, StandardCharsets.UTF_8));
+    try {
+      client.responses().sendStream(SendResponsesStreamRequest.builder().model("m/x").build()).forEach(events::add);
+    } finally {
+      System.setErr(original);
+    }
+
+    assertEquals(1, events.size());
+    String printed = log.toString(StandardCharsets.UTF_8);
+    assertTrue(printed.contains("Failed to parse SSE event"), printed);
+    assertFalse(printed.contains("секретный ответ"), printed);
   }
 }
