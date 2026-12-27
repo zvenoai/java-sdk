@@ -86,3 +86,30 @@ replace(
     "import com.fasterxml.jackson.databind.DeserializationFeature;\n",
     1,
 )
+
+# Scanner прячет ошибку чтения, и ответ, оборванный на середине, выглядел законченным.
+replace(
+    "core/Stream.java",
+    "\n                if (eventDataBuffer.length() > 0) {\n",
+    "\n                if (sseScanner.ioException() != null && !isStreamClosed()) {\n"
+    "                    throw new ZvenoAIException(\"Stream interrupted before the end of the response\", sseScanner.ioException());\n"
+    "                }\n\n"
+    "                if (eventDataBuffer.length() > 0) {\n",
+    1,
+)
+replace(
+    "core/Stream.java",
+    "\n                if (eventDataBuffer.length() > 0 || currentEventType != null) {\n",
+    "\n                if (sseScanner.ioException() != null && !isStreamClosed()) {\n"
+    "                    throw new ZvenoAIException(\"Stream interrupted before the end of the response\", sseScanner.ioException());\n"
+    "                }\n\n"
+    "                if (eventDataBuffer.length() > 0 || currentEventType != null) {\n",
+    1,
+)
+replace(
+    "core/Stream.java",
+    "            } catch (Exception e) {\n                System.err.println(\"Failed to parse SSE stream: \"",
+    "            } catch (ZvenoAIException e) {\n                endOfStream = true;\n                throw e;\n"
+    "            } catch (Exception e) {\n                System.err.println(\"Failed to parse SSE stream: \"",
+    2,
+)
