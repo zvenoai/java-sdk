@@ -364,6 +364,10 @@ public final class Stream<T> implements Iterable<T>, Closeable {
                     }
                 }
 
+                if (sseScanner.ioException() != null && !isStreamClosed()) {
+                    throw new ZvenoAIException("Stream interrupted before the end of the response", sseScanner.ioException());
+                }
+
                 if (eventDataBuffer.length() > 0) {
                     try {
                         nextItem = ObjectMappers.JSON_MAPPER.readValue(
@@ -382,6 +386,9 @@ public final class Stream<T> implements Iterable<T>, Closeable {
                 endOfStream = true;
                 return false;
 
+            } catch (ZvenoAIException e) {
+                endOfStream = true;
+                throw e;
             } catch (Exception e) {
                 System.err.println("Failed to parse SSE stream: " + e.getMessage());
                 endOfStream = true;
@@ -520,6 +527,10 @@ public final class Stream<T> implements Iterable<T>, Closeable {
                 }
 
                 // Handle any remaining buffered data at end of stream
+                if (sseScanner.ioException() != null && !isStreamClosed()) {
+                    throw new ZvenoAIException("Stream interrupted before the end of the response", sseScanner.ioException());
+                }
+
                 if (eventDataBuffer.length() > 0 || currentEventType != null) {
                     try {
                         nextItem = SseEventParser.parseEventLevelUnion(
@@ -542,6 +553,9 @@ public final class Stream<T> implements Iterable<T>, Closeable {
                 endOfStream = true;
                 return false;
 
+            } catch (ZvenoAIException e) {
+                endOfStream = true;
+                throw e;
             } catch (Exception e) {
                 System.err.println("Failed to parse SSE stream: " + e.getMessage());
                 endOfStream = true;

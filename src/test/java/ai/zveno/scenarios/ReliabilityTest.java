@@ -31,6 +31,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
+import okhttp3.mockwebserver.SocketPolicy;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,6 +44,9 @@ class ReliabilityTest {
   private static final String COMPLETION = "{\"id\":\"gen-1\",\"object\":\"chat.completion\",\"created\":1,"
       + "\"model\":\"m/x\",\"choices\":[]}";
   private static final String JOB = "{\"id\":\"job_1\",\"status\":\"pending\",\"polling_url\":\"x\"}";
+
+  private static final String CHUNK = "{\"id\":\"gen-1\",\"object\":\"chat.completion.chunk\",\"created\":1,"
+      + "\"model\":\"m/x\",\"choices\":[]}";
 
   private MockWebServer server;
 
@@ -200,5 +204,16 @@ class ReliabilityTest {
     assertEquals("ответ", client.chat().send(CHAT).getChoices().get(0).getMessage().getContent().get().get());
     assertEquals(List.of(), client.responses()
         .send(SendResponsesRequest.builder().model("m/x").input("hi").build()).getOutput());
+  }
+
+  @Test
+  void streamCutInTheMiddleRaisesInsteadOfLookingFinished() {
+    server.enqueue(new MockResponse().setHeader("Content-Type", "text/event-stream")
+        .setBody("data: " + CHUNK + "\n\n" + "data: " + CHUNK + "\n\n")
+        .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
+    List<ChatCompletionStreamChunk> chunks = new ArrayList<>();
+    assertThrows(ZvenoAIException.class, () -> connect(0).chat()
+        .sendStream(SendChatStreamRequest.builder().model("m/x").messages(HI).build()).forEach(chunks::add));
+    assertEquals(1, chunks.size());
   }
 }
