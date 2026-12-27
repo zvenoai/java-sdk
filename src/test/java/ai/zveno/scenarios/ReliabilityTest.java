@@ -227,4 +227,15 @@ class ReliabilityTest {
     assertEquals(List.of(1.0, -0.5), data.get(0).getEmbedding());
     assertEquals(List.of(0.25), data.get(1).getEmbedding());
   }
+
+  @Test
+  void leavingTheStreamEarlyClosesTheConnection() throws Exception {
+    server.enqueue(new MockResponse().setHeader("Content-Type", "text/event-stream")
+        .setBody(("data: " + CHUNK + "\n\n").repeat(1000)).throttleBody(500, 50, TimeUnit.MILLISECONDS));
+    var stream = connect(0).chat().sendStream(SendChatStreamRequest.builder().model("m/x").messages(HI).build());
+    try (stream) {
+      stream.iterator().next();
+    }
+    assertEquals(false, stream.iterator().hasNext());
+  }
 }

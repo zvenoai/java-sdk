@@ -33,7 +33,6 @@ import ai.zveno.types.ImageGenerationResponse;
 import ai.zveno.types.ImageGenerationStreamEvent;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.IOException;
-import java.lang.Iterable;
 import java.lang.Object;
 import java.lang.Override;
 import java.lang.String;
@@ -60,7 +59,7 @@ public class AsyncRawImagesClient {
   /**
    * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
    */
-  public CompletableFuture<ZvenoAIHttpResponse<Iterable<ImageGenerationStreamEvent>>> generateStream(
+  public CompletableFuture<ZvenoAIHttpResponse<Stream<ImageGenerationStreamEvent>>> generateStream(
       GenerateImagesStreamRequest request) {
     return generateStream(request,null);
   }
@@ -68,7 +67,7 @@ public class AsyncRawImagesClient {
   /**
    * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
    */
-  public CompletableFuture<ZvenoAIHttpResponse<Iterable<ImageGenerationStreamEvent>>> generateStream(
+  public CompletableFuture<ZvenoAIHttpResponse<Stream<ImageGenerationStreamEvent>>> generateStream(
       GenerateImagesStreamRequest request, RequestOptions requestOptions) {
     HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
@@ -98,7 +97,7 @@ public class AsyncRawImagesClient {
         okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
       }
       client = client.newBuilder().callTimeout(0, TimeUnit.SECONDS).build();
-      CompletableFuture<ZvenoAIHttpResponse<Iterable<ImageGenerationStreamEvent>>> future = new CompletableFuture<>();
+      CompletableFuture<ZvenoAIHttpResponse<Stream<ImageGenerationStreamEvent>>> future = new CompletableFuture<>();
       RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
       okhttpCall.enqueue(new Callback() {
         @Override

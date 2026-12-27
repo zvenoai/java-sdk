@@ -4,13 +4,13 @@
 
 package ai.zveno.resources.messages;
 
+import ai.zveno.core.Stream;
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.RequestOptions;
 import ai.zveno.resources.messages.requests.SendMessagesRequest;
 import ai.zveno.resources.messages.requests.SendMessagesStreamRequest;
 import ai.zveno.types.AnthropicMessagesResponse;
 import ai.zveno.types.AnthropicMessagesStreamEvent;
-import java.lang.Iterable;
 
 public class MessagesClient {
   protected final ClientOptions clientOptions;
@@ -54,7 +54,7 @@ public class MessagesClient {
    * <p>Ошибки возвращаются в формате Anthropic:
    * <code>{&quot;type&quot;: &quot;error&quot;, &quot;error&quot;: {&quot;type&quot;: &quot;&lt;error_type&gt;&quot;, &quot;message&quot;: &quot;&lt;message&gt;&quot;}}</code>.</p>
    */
-  public Iterable<AnthropicMessagesStreamEvent> sendStream(SendMessagesStreamRequest request) {
+  public Stream<AnthropicMessagesStreamEvent> sendStream(SendMessagesStreamRequest request) {
     return this.rawClient.sendStream(request).body();
   }
 
@@ -83,7 +83,7 @@ public class MessagesClient {
    * <p>Ошибки возвращаются в формате Anthropic:
    * <code>{&quot;type&quot;: &quot;error&quot;, &quot;error&quot;: {&quot;type&quot;: &quot;&lt;error_type&gt;&quot;, &quot;message&quot;: &quot;&lt;message&gt;&quot;}}</code>.</p>
    */
-  public Iterable<AnthropicMessagesStreamEvent> sendStream(SendMessagesStreamRequest request,
+  public Stream<AnthropicMessagesStreamEvent> sendStream(SendMessagesStreamRequest request,
       RequestOptions requestOptions) {
     return this.rawClient.sendStream(request, requestOptions).body();
   }

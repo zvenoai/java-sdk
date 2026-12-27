@@ -33,7 +33,6 @@ import ai.zveno.types.ImageGenerationResponse;
 import ai.zveno.types.ImageGenerationStreamEvent;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.IOException;
-import java.lang.Iterable;
 import java.lang.Object;
 import java.lang.String;
 import java.util.concurrent.TimeUnit;
@@ -55,7 +54,7 @@ public class RawImagesClient {
   /**
    * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
    */
-  public ZvenoAIHttpResponse<Iterable<ImageGenerationStreamEvent>> generateStream(
+  public ZvenoAIHttpResponse<Stream<ImageGenerationStreamEvent>> generateStream(
       GenerateImagesStreamRequest request) {
     return generateStream(request,null);
   }
@@ -63,7 +62,7 @@ public class RawImagesClient {
   /**
    * Синхронно генерирует изображения. stream=true отдаёт SSE image_generation.* events на том же route.
    */
-  public ZvenoAIHttpResponse<Iterable<ImageGenerationStreamEvent>> generateStream(
+  public ZvenoAIHttpResponse<Stream<ImageGenerationStreamEvent>> generateStream(
       GenerateImagesStreamRequest request, RequestOptions requestOptions) {
     HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 

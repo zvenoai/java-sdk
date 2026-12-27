@@ -56,16 +56,20 @@ System.out.println(completion.getChoices().get(0).getMessage().getContent());
 ### Стриминг
 
 ```java
-for (var chunk : client.chat().sendStream(SendChatStreamRequest.builder()
+try (var stream = client.chat().sendStream(SendChatStreamRequest.builder()
     .model("deepseek/deepseek-v4.1-flash")
     .messages(messages)
     .build())) {
-  chunk.getError().ifPresent(e -> { throw new RuntimeException("stream failed: " + e.getMessage()); });
-  if (!chunk.getChoices().isEmpty()) {
-    System.out.print(chunk.getChoices().get(0).getDelta().getContent().orElse(""));
+  for (var chunk : stream) {
+    chunk.getError().ifPresent(e -> { throw new RuntimeException("stream failed: " + e.getMessage()); });
+    if (!chunk.getChoices().isEmpty()) {
+      System.out.print(chunk.getChoices().get(0).getDelta().getContent().orElse(""));
+    }
   }
 }
 ```
+
+Цикл, прерванный раньше времени, соединение не закрывает, поэтому поток открывается в `try`: выход из блока закрывает соединение.
 
 Если ошибка случится посреди потока, HTTP-статус уже 200: она придёт последним чанком с `finish_reason: "error"` и полем `chunk.getError()`. Проверяйте его, иначе оборванный ответ выглядит как успешный.
 

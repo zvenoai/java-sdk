@@ -4,13 +4,13 @@
 
 package ai.zveno.resources.chat;
 
+import ai.zveno.core.Stream;
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.RequestOptions;
 import ai.zveno.resources.chat.requests.SendChatRequest;
 import ai.zveno.resources.chat.requests.SendChatStreamRequest;
 import ai.zveno.types.ChatCompletionResponse;
 import ai.zveno.types.ChatCompletionStreamChunk;
-import java.lang.Iterable;
 
 public class ChatClient {
   protected final ClientOptions clientOptions;
@@ -46,7 +46,7 @@ public class ChatClient {
    * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
    * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
    */
-  public Iterable<ChatCompletionStreamChunk> sendStream(SendChatStreamRequest request) {
+  public Stream<ChatCompletionStreamChunk> sendStream(SendChatStreamRequest request) {
     return this.rawClient.sendStream(request).body();
   }
 
@@ -67,7 +67,7 @@ public class ChatClient {
    * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
    * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
    */
-  public Iterable<ChatCompletionStreamChunk> sendStream(SendChatStreamRequest request,
+  public Stream<ChatCompletionStreamChunk> sendStream(SendChatStreamRequest request,
       RequestOptions requestOptions) {
     return this.rawClient.sendStream(request, requestOptions).body();
   }

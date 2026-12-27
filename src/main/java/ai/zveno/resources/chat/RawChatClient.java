@@ -32,7 +32,6 @@ import ai.zveno.types.ChatCompletionStreamChunk;
 import ai.zveno.types.ErrorResponse;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.IOException;
-import java.lang.Iterable;
 import java.lang.Object;
 import java.lang.String;
 import java.util.concurrent.TimeUnit;
@@ -68,7 +67,7 @@ public class RawChatClient {
    * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
    * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
    */
-  public ZvenoAIHttpResponse<Iterable<ChatCompletionStreamChunk>> sendStream(
+  public ZvenoAIHttpResponse<Stream<ChatCompletionStreamChunk>> sendStream(
       SendChatStreamRequest request) {
     return sendStream(request,null);
   }
@@ -90,7 +89,7 @@ public class RawChatClient {
    * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
    * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
    */
-  public ZvenoAIHttpResponse<Iterable<ChatCompletionStreamChunk>> sendStream(
+  public ZvenoAIHttpResponse<Stream<ChatCompletionStreamChunk>> sendStream(
       SendChatStreamRequest request, RequestOptions requestOptions) {
     HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 

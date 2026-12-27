@@ -32,7 +32,6 @@ import ai.zveno.types.ResponsesResponse;
 import ai.zveno.types.ResponsesStreamEvent;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.IOException;
-import java.lang.Iterable;
 import java.lang.Object;
 import java.lang.String;
 import java.util.concurrent.TimeUnit;
@@ -74,7 +73,7 @@ public class RawResponsesClient {
    * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
    * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
    */
-  public ZvenoAIHttpResponse<Iterable<ResponsesStreamEvent>> sendStream(
+  public ZvenoAIHttpResponse<Stream<ResponsesStreamEvent>> sendStream(
       SendResponsesStreamRequest request) {
     return sendStream(request,null);
   }
@@ -102,7 +101,7 @@ public class RawResponsesClient {
    * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
    * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
    */
-  public ZvenoAIHttpResponse<Iterable<ResponsesStreamEvent>> sendStream(
+  public ZvenoAIHttpResponse<Stream<ResponsesStreamEvent>> sendStream(
       SendResponsesStreamRequest request, RequestOptions requestOptions) {
     HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 

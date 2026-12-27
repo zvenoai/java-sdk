@@ -4,6 +4,7 @@
 
 package ai.zveno.resources.responses;
 
+import ai.zveno.core.Stream;
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.RequestOptions;
 import ai.zveno.core.ZvenoAIHttpResponse;
@@ -11,7 +12,6 @@ import ai.zveno.resources.responses.requests.SendResponsesRequest;
 import ai.zveno.resources.responses.requests.SendResponsesStreamRequest;
 import ai.zveno.types.ResponsesResponse;
 import ai.zveno.types.ResponsesStreamEvent;
-import java.lang.Iterable;
 import java.util.concurrent.CompletableFuture;
 
 public class AsyncResponsesClient {
@@ -54,10 +54,10 @@ public class AsyncResponsesClient {
    * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
    * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
    */
-  public CompletableFuture<Iterable<ResponsesStreamEvent>> sendStream(
+  public CompletableFuture<Stream<ResponsesStreamEvent>> sendStream(
       SendResponsesStreamRequest request) {
-    CompletableFuture<ZvenoAIHttpResponse<Iterable<ResponsesStreamEvent>>> rawFuture = this.rawClient.sendStream(request);
-    CompletableFuture<Iterable<ResponsesStreamEvent>> future = rawFuture.thenApply(response -> response.body());
+    CompletableFuture<ZvenoAIHttpResponse<Stream<ResponsesStreamEvent>>> rawFuture = this.rawClient.sendStream(request);
+    CompletableFuture<Stream<ResponsesStreamEvent>> future = rawFuture.thenApply(response -> response.body());
     future.whenComplete((result_, throwable_) -> {
       if (future.isCancelled()) {
         rawFuture.cancel(true);
@@ -89,10 +89,10 @@ public class AsyncResponsesClient {
    * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
    * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
    */
-  public CompletableFuture<Iterable<ResponsesStreamEvent>> sendStream(
+  public CompletableFuture<Stream<ResponsesStreamEvent>> sendStream(
       SendResponsesStreamRequest request, RequestOptions requestOptions) {
-    CompletableFuture<ZvenoAIHttpResponse<Iterable<ResponsesStreamEvent>>> rawFuture = this.rawClient.sendStream(request, requestOptions);
-    CompletableFuture<Iterable<ResponsesStreamEvent>> future = rawFuture.thenApply(response -> response.body());
+    CompletableFuture<ZvenoAIHttpResponse<Stream<ResponsesStreamEvent>>> rawFuture = this.rawClient.sendStream(request, requestOptions);
+    CompletableFuture<Stream<ResponsesStreamEvent>> future = rawFuture.thenApply(response -> response.body());
     future.whenComplete((result_, throwable_) -> {
       if (future.isCancelled()) {
         rawFuture.cancel(true);
