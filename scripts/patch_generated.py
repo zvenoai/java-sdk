@@ -146,3 +146,21 @@ text, hidden = re.subn(
 if hidden != 6:
     sys.exit(f"stream parse errors: expected 6 matches, found {hidden}")
 stream.write_text(text)
+
+# Класс исключения зависел от списка ошибок метода и от формата тела: неверный ключ в credits()
+# и страница 502 от прокси давали общее исключение вместо UnauthorizedError и BadGatewayError.
+shutil.copy(PATCHES / "ApiErrors.java", SRC / "core/ApiErrors.java")
+mapped = 0
+for file in sorted((SRC / "resources").rglob("*Client.java")):
+    text, found = re.subn(
+        r'new ZvenoAIApiException\("Error with status code " \+ response\.code\(\), response\.code\(\), errorBody, response\)',
+        "ApiErrors.forStatus(errorBody, response)",
+        file.read_text(),
+    )
+    if not found:
+        continue
+    text = text.replace("import ai.zveno.core.ZvenoAIApiException;\n", "")
+    file.write_text(re.sub(r"^import ", "import ai.zveno.core.ApiErrors;\nimport ", text, count=1, flags=re.M))
+    mapped += found
+if mapped == 0:
+    sys.exit("API exceptions: nothing to change")

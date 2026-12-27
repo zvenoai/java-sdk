@@ -12,9 +12,12 @@ import ai.zveno.ZvenoAI;
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.Environment;
 import ai.zveno.core.RequestOptions;
+import ai.zveno.core.ZvenoAIApiException;
 import ai.zveno.core.ZvenoAIException;
 import ai.zveno.errors.BadGatewayError;
 import ai.zveno.errors.ForbiddenError;
+import ai.zveno.errors.PaymentRequiredError;
+import ai.zveno.errors.UnauthorizedError;
 import ai.zveno.resources.chat.requests.SendChatRequest;
 import ai.zveno.resources.chat.requests.SendChatStreamRequest;
 import ai.zveno.resources.embeddings.requests.EmbeddingsRequest;
@@ -237,5 +240,23 @@ class ReliabilityTest {
       stream.iterator().next();
     }
     assertEquals(false, stream.iterator().hasNext());
+  }
+
+  @Test
+  void errorClassFollowsStatusInEveryMethod() {
+    server.enqueue(json(401, "{\"error\":{\"code\":401,\"message\":\"bad key\"}}"));
+    server.enqueue(json(402, "{\"error\":{\"code\":402,\"message\":\"no money\"}}"));
+    server.enqueue(new MockResponse().setResponseCode(502).setBody("<html>Bad Gateway</html>"));
+    server.enqueue(json(418, "{\"error\":{\"code\":418,\"message\":\"teapot\"}}"));
+    server.enqueue(json(401, "{\"error\":{\"code\":401,\"message\":\"bad key\"}}"));
+    ZvenoAI client = connect(0);
+    assertThrows(UnauthorizedError.class, () -> client.credits().get());
+    assertThrows(PaymentRequiredError.class, () -> client.credits().get());
+    assertThrows(BadGatewayError.class, () -> client.credits().get());
+    assertEquals(ZvenoAIApiException.class,
+        assertThrows(ZvenoAIApiException.class, () -> client.credits().get()).getClass());
+    AsyncZvenoAI async = AsyncZvenoAI.builder().apiKey("k").url(server.url("/").toString()).maxRetries(0).build();
+    assertInstanceOf(UnauthorizedError.class,
+        assertThrows(ExecutionException.class, () -> async.credits().get().get()).getCause());
   }
 }

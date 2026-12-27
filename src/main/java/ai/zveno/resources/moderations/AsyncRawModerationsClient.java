@@ -4,6 +4,7 @@
 
 package ai.zveno.resources.moderations;
 
+import ai.zveno.core.ApiErrors;
 import ai.zveno.core.BodyProperties;
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.IdempotencyUtils;
@@ -11,7 +12,6 @@ import ai.zveno.core.MediaTypes;
 import ai.zveno.core.ObjectMappers;
 import ai.zveno.core.RequestOptions;
 import ai.zveno.core.RetryInterceptor;
-import ai.zveno.core.ZvenoAIApiException;
 import ai.zveno.core.ZvenoAIException;
 import ai.zveno.core.ZvenoAIHttpResponse;
 import ai.zveno.resources.moderations.requests.ModerationRequest;
@@ -93,7 +93,7 @@ public class AsyncRawModerationsClient {
               return;
             }
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-            future.completeExceptionally(new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response));
+            future.completeExceptionally(ApiErrors.forStatus(errorBody, response));
             return;
           }
           catch (JsonProcessingException e) {

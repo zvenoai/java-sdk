@@ -4,6 +4,7 @@
 
 package ai.zveno.resources.files;
 
+import ai.zveno.core.ApiErrors;
 import ai.zveno.core.BodyProperties;
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.FileStream;
@@ -14,7 +15,6 @@ import ai.zveno.core.QueryStringMapper;
 import ai.zveno.core.RequestOptions;
 import ai.zveno.core.ResponseBodyInputStream;
 import ai.zveno.core.RetryInterceptor;
-import ai.zveno.core.ZvenoAIApiException;
 import ai.zveno.core.ZvenoAIException;
 import ai.zveno.core.ZvenoAIHttpResponse;
 import ai.zveno.errors.BadGatewayError;
@@ -153,7 +153,7 @@ public class RawFilesClient {
           // unable to map error response, throwing generic error
         }
         Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-        throw new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+        throw ApiErrors.forStatus(errorBody, response);
       }
       catch (JsonProcessingException e) {
         throw new ZvenoAIException("Failed to deserialize response: " + e.getMessage(), e);
@@ -240,7 +240,7 @@ public class RawFilesClient {
             // unable to map error response, throwing generic error
           }
           Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-          throw new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+          throw ApiErrors.forStatus(errorBody, response);
         }
         catch (JsonProcessingException e) {
           throw new ZvenoAIException("Failed to deserialize response: " + e.getMessage(), e);
@@ -299,7 +299,7 @@ public class RawFilesClient {
               // unable to map error response, throwing generic error
             }
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-            throw new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+            throw ApiErrors.forStatus(errorBody, response);
           }
           catch (JsonProcessingException e) {
             throw new ZvenoAIException("Failed to deserialize response: " + e.getMessage(), e);
@@ -358,7 +358,7 @@ public class RawFilesClient {
                 // unable to map error response, throwing generic error
               }
               Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-              throw new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+              throw ApiErrors.forStatus(errorBody, response);
             }
             catch (JsonProcessingException e) {
               throw new ZvenoAIException("Failed to deserialize response: " + e.getMessage(), e);
@@ -428,7 +428,7 @@ public class RawFilesClient {
                   // unable to map error response, throwing generic error
                 }
                 Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-                throw new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+                throw ApiErrors.forStatus(errorBody, response);
               }
               catch (JsonProcessingException e) {
                 throw new ZvenoAIException("Failed to deserialize response: " + e.getMessage(), e);
@@ -499,7 +499,7 @@ public class RawFilesClient {
                     // unable to map error response, throwing generic error
                   }
                   Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-                  throw new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+                  throw ApiErrors.forStatus(errorBody, response);
                 }
                 catch (JsonProcessingException e) {
                   throw new ZvenoAIException("Failed to deserialize response: " + e.getMessage(), e);
@@ -577,7 +577,7 @@ public class RawFilesClient {
                       // unable to map error response, throwing generic error
                     }
                     Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-                    throw new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+                    throw ApiErrors.forStatus(errorBody, response);
                   }
                   catch (JsonProcessingException e) {
                     throw new ZvenoAIException("Failed to deserialize response: " + e.getMessage(), e);
@@ -660,7 +660,7 @@ public class RawFilesClient {
                         // unable to map error response, throwing generic error
                       }
                       Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-                      throw new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+                      throw ApiErrors.forStatus(errorBody, response);
                     }
                     catch (JsonProcessingException e) {
                       throw new ZvenoAIException("Failed to deserialize response: " + e.getMessage(), e);
@@ -746,7 +746,7 @@ public class RawFilesClient {
                           // unable to map error response, throwing generic error
                         }
                         Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-                        throw new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+                        throw ApiErrors.forStatus(errorBody, response);
                       }
                       catch (JsonProcessingException e) {
                         throw new ZvenoAIException("Failed to deserialize response: " + e.getMessage(), e);
