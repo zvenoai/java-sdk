@@ -79,7 +79,12 @@ public final class AnthropicFile {
   }
 
   /**
-   * @return MIME-тип, определённый по содержимому: <code>application/pdf</code>, <code>text/plain</code>, <code>image/jpeg</code>, <code>image/png</code>, <code>image/gif</code>, <code>image/webp</code>
+   * @return MIME-тип, определённый по содержимому: <code>application/pdf</code>; <code>image/jpeg</code>, <code>image/png</code>,
+   * <code>image/gif</code>, <code>image/webp</code>; <code>application/vnd.openxmlformats-officedocument.wordprocessingml.document</code>,
+   * <code>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code>,
+   * <code>application/vnd.openxmlformats-officedocument.presentationml.presentation</code>;
+   * <code>audio/mpeg</code>, <code>audio/wav</code>, <code>audio/flac</code>, <code>audio/ogg</code>; <code>text/plain</code>, <code>text/csv</code>,
+   * <code>text/markdown</code>, <code>application/json</code>, <code>application/x-ndjson</code> (вид текста — по расширению имени)
    */
   @JsonProperty("mime_type")
   public String getMimeType() {
@@ -164,7 +169,12 @@ public final class AnthropicFile {
 
   public interface MimeTypeStage {
     /**
-     * <p>MIME-тип, определённый по содержимому: <code>application/pdf</code>, <code>text/plain</code>, <code>image/jpeg</code>, <code>image/png</code>, <code>image/gif</code>, <code>image/webp</code></p>
+     * <p>MIME-тип, определённый по содержимому: <code>application/pdf</code>; <code>image/jpeg</code>, <code>image/png</code>,
+     * <code>image/gif</code>, <code>image/webp</code>; <code>application/vnd.openxmlformats-officedocument.wordprocessingml.document</code>,
+     * <code>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code>,
+     * <code>application/vnd.openxmlformats-officedocument.presentationml.presentation</code>;
+     * <code>audio/mpeg</code>, <code>audio/wav</code>, <code>audio/flac</code>, <code>audio/ogg</code>; <code>text/plain</code>, <code>text/csv</code>,
+     * <code>text/markdown</code>, <code>application/json</code>, <code>application/x-ndjson</code> (вид текста — по расширению имени)</p>
      */
     SizeBytesStage mimeType(@NotNull String mimeType);
   }
@@ -267,7 +277,12 @@ public final class AnthropicFile {
     }
 
     /**
-     * <p>MIME-тип, определённый по содержимому: <code>application/pdf</code>, <code>text/plain</code>, <code>image/jpeg</code>, <code>image/png</code>, <code>image/gif</code>, <code>image/webp</code></p>
+     * <p>MIME-тип, определённый по содержимому: <code>application/pdf</code>; <code>image/jpeg</code>, <code>image/png</code>,
+     * <code>image/gif</code>, <code>image/webp</code>; <code>application/vnd.openxmlformats-officedocument.wordprocessingml.document</code>,
+     * <code>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code>,
+     * <code>application/vnd.openxmlformats-officedocument.presentationml.presentation</code>;
+     * <code>audio/mpeg</code>, <code>audio/wav</code>, <code>audio/flac</code>, <code>audio/ogg</code>; <code>text/plain</code>, <code>text/csv</code>,
+     * <code>text/markdown</code>, <code>application/json</code>, <code>application/x-ndjson</code> (вид текста — по расширению имени)</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override

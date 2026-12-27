@@ -4,7 +4,10 @@
 
 package ai.zveno.resources.responses.requests;
 
+import ai.zveno.core.Nullable;
+import ai.zveno.core.NullableNonemptyFilter;
 import ai.zveno.core.ObjectMappers;
+import ai.zveno.resources.responses.types.SendResponsesStreamRequestStop;
 import ai.zveno.types.AnthropicCacheControl;
 import ai.zveno.types.ProviderPreferences;
 import ai.zveno.types.ResponsesReasoningConfig;
@@ -12,6 +15,7 @@ import ai.zveno.types.ResponsesTextConfig;
 import ai.zveno.types.ResponsesTruncationConfig;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -76,6 +80,44 @@ public final class SendResponsesStreamRequest {
 
   private final Optional<AnthropicCacheControl> cacheControl;
 
+  private final Optional<Boolean> parallelToolCalls;
+
+  private final Optional<String> promptCacheKey;
+
+  private final Optional<String> sessionId;
+
+  private final Optional<Map<String, Object>> promptCacheOptions;
+
+  private final Optional<String> safetyIdentifier;
+
+  private final Optional<Integer> maxToolCalls;
+
+  private final Optional<Object> stopServerToolsWhen;
+
+  private final Optional<Integer> topLogprobs;
+
+  private final Optional<Object> contextManagement;
+
+  private final Optional<List<String>> modalities;
+
+  private final Optional<Map<String, Object>> imageConfig;
+
+  private final Optional<Integer> topK;
+
+  private final Optional<Double> frequencyPenalty;
+
+  private final Optional<Double> presencePenalty;
+
+  private final Optional<SendResponsesStreamRequestStop> stop;
+
+  private final Optional<Boolean> background;
+
+  private final Optional<Object> conversation;
+
+  private final Optional<Object> streamOptions;
+
+  private final Optional<Object> prompt;
+
   private final Map<String, Object> additionalProperties;
 
   private SendResponsesStreamRequest(Optional<String> model, Optional<Object> input,
@@ -87,7 +129,16 @@ public final class SendResponsesStreamRequest {
       Optional<ResponsesTruncationConfig> truncation, Optional<String> user,
       Optional<ProviderPreferences> provider, Optional<List<String>> models,
       Optional<String> verbosity, Optional<Object> plugins,
-      Optional<AnthropicCacheControl> cacheControl, Map<String, Object> additionalProperties) {
+      Optional<AnthropicCacheControl> cacheControl, Optional<Boolean> parallelToolCalls,
+      Optional<String> promptCacheKey, Optional<String> sessionId,
+      Optional<Map<String, Object>> promptCacheOptions, Optional<String> safetyIdentifier,
+      Optional<Integer> maxToolCalls, Optional<Object> stopServerToolsWhen,
+      Optional<Integer> topLogprobs, Optional<Object> contextManagement,
+      Optional<List<String>> modalities, Optional<Map<String, Object>> imageConfig,
+      Optional<Integer> topK, Optional<Double> frequencyPenalty, Optional<Double> presencePenalty,
+      Optional<SendResponsesStreamRequestStop> stop, Optional<Boolean> background,
+      Optional<Object> conversation, Optional<Object> streamOptions, Optional<Object> prompt,
+      Map<String, Object> additionalProperties) {
     this.model = model;
     this.input = input;
     this.instructions = instructions;
@@ -109,6 +160,25 @@ public final class SendResponsesStreamRequest {
     this.verbosity = verbosity;
     this.plugins = plugins;
     this.cacheControl = cacheControl;
+    this.parallelToolCalls = parallelToolCalls;
+    this.promptCacheKey = promptCacheKey;
+    this.sessionId = sessionId;
+    this.promptCacheOptions = promptCacheOptions;
+    this.safetyIdentifier = safetyIdentifier;
+    this.maxToolCalls = maxToolCalls;
+    this.stopServerToolsWhen = stopServerToolsWhen;
+    this.topLogprobs = topLogprobs;
+    this.contextManagement = contextManagement;
+    this.modalities = modalities;
+    this.imageConfig = imageConfig;
+    this.topK = topK;
+    this.frequencyPenalty = frequencyPenalty;
+    this.presencePenalty = presencePenalty;
+    this.stop = stop;
+    this.background = background;
+    this.conversation = conversation;
+    this.streamOptions = streamOptions;
+    this.prompt = prompt;
     this.additionalProperties = additionalProperties;
   }
 
@@ -209,7 +279,7 @@ public final class SendResponsesStreamRequest {
   }
 
   /**
-   * @return Сохранить ответ для последующего извлечения
+   * @return Ответы не хранятся: допустимо только false, true даёт 400
    */
   @JsonProperty("store")
   public Optional<Boolean> getStore() {
@@ -225,7 +295,7 @@ public final class SendResponsesStreamRequest {
   }
 
   /**
-   * @return ID предыдущего ответа для multi-turn conversations
+   * @return Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
    */
   @JsonProperty("previous_response_id")
   public Optional<String> getPreviousResponseId() {
@@ -233,7 +303,7 @@ public final class SendResponsesStreamRequest {
   }
 
   /**
-   * @return Стратегия усечения для длинных контекстов
+   * @return Стратегия усечения. api принимает и строку &quot;auto&quot;/&quot;disabled&quot;, как в OpenAI SDK, и объект {type}
    */
   @JsonProperty("truncation")
   public Optional<ResponsesTruncationConfig> getTruncation() {
@@ -290,6 +360,172 @@ public final class SendResponsesStreamRequest {
     return cacheControl;
   }
 
+  /**
+   * @return Разрешить модели несколько вызовов функций за ход
+   */
+  @JsonProperty("parallel_tool_calls")
+  public Optional<Boolean> getParallelToolCalls() {
+    return parallelToolCalls;
+  }
+
+  /**
+   * @return Ключ кэша промпта. Это же id сессии песочницы: запросы с одним ключом попадают в один контейнер учётной записи.
+   * Другие учётные записи этот контейнер не видят, даже назвав тот же ключ
+   */
+  @JsonIgnore
+  public Optional<String> getPromptCacheKey() {
+    if (promptCacheKey == null) {
+      return Optional.empty();
+    }
+    return promptCacheKey;
+  }
+
+  /**
+   * @return Id сессии: держит запросы на одном провайдере ради кэша и задаёт контейнер песочницы (как prompt_cache_key).
+   * Заголовок x-session-id равносилен полю; поле важнее заголовка
+   */
+  @JsonProperty("session_id")
+  public Optional<String> getSessionId() {
+    return sessionId;
+  }
+
+  /**
+   * @return Настройки кэша промпта поставщика, передаются как есть
+   */
+  @JsonProperty("prompt_cache_options")
+  public Optional<Map<String, Object>> getPromptCacheOptions() {
+    return promptCacheOptions;
+  }
+
+  /**
+   * @return Стабильный идентификатор конечного пользователя клиента для политик безопасности провайдера
+   */
+  @JsonProperty("safety_identifier")
+  public Optional<String> getSafetyIdentifier() {
+    return safetyIdentifier;
+  }
+
+  /**
+   * @return Предел шагов встроенных инструментов за ответ
+   */
+  @JsonProperty("max_tool_calls")
+  public Optional<Integer> getMaxToolCalls() {
+    return maxToolCalls;
+  }
+
+  /**
+   * @return Условие остановки встроенных инструментов, передаётся как есть
+   */
+  @JsonProperty("stop_server_tools_when")
+  public Optional<Object> getStopServerToolsWhen() {
+    return stopServerToolsWhen;
+  }
+
+  /**
+   * @return Сколько альтернатив токена вернуть в logprobs (0–20)
+   */
+  @JsonProperty("top_logprobs")
+  public Optional<Integer> getTopLogprobs() {
+    return topLogprobs;
+  }
+
+  /**
+   * @return Управление контекстом (компакция), передаётся как есть; работает у моделей, которые это поддерживают
+   */
+  @JsonProperty("context_management")
+  public Optional<Object> getContextManagement() {
+    return contextManagement;
+  }
+
+  /**
+   * @return Модальности ответа, например [&quot;text&quot;, &quot;image&quot;]
+   */
+  @JsonProperty("modalities")
+  public Optional<List<String>> getModalities() {
+    return modalities;
+  }
+
+  /**
+   * @return Параметры генерации изображения у моделей с выводом картинок, передаются как есть
+   */
+  @JsonProperty("image_config")
+  public Optional<Map<String, Object>> getImageConfig() {
+    return imageConfig;
+  }
+
+  /**
+   * @return Top-k sampling
+   */
+  @JsonProperty("top_k")
+  public Optional<Integer> getTopK() {
+    return topK;
+  }
+
+  /**
+   * @return Штраф за частоту токенов
+   */
+  @JsonProperty("frequency_penalty")
+  public Optional<Double> getFrequencyPenalty() {
+    return frequencyPenalty;
+  }
+
+  /**
+   * @return Штраф за присутствие токенов
+   */
+  @JsonProperty("presence_penalty")
+  public Optional<Double> getPresencePenalty() {
+    return presencePenalty;
+  }
+
+  /**
+   * @return Стоп-последовательности: строка или массив строк
+   */
+  @JsonProperty("stop")
+  public Optional<SendResponsesStreamRequestStop> getStop() {
+    return stop;
+  }
+
+  /**
+   * @return Не поддерживается: фонового режима нет. true даёт 400
+   */
+  @JsonProperty("background")
+  public Optional<Boolean> getBackground() {
+    return background;
+  }
+
+  /**
+   * @return Не поддерживается: диалоги не хранятся. Любое значение, кроме null, даёт 400
+   */
+  @JsonProperty("conversation")
+  public Optional<Object> getConversation() {
+    return conversation;
+  }
+
+  /**
+   * @return Не поддерживается: любое значение, кроме null, даёт 400
+   */
+  @JsonProperty("stream_options")
+  public Optional<Object> getStreamOptions() {
+    return streamOptions;
+  }
+
+  /**
+   * @return Не поддерживается: сохранённых шаблонов промптов нет. Любое значение, кроме null, даёт 400
+   */
+  @JsonProperty("prompt")
+  public Optional<Object> getPrompt() {
+    return prompt;
+  }
+
+  @JsonInclude(
+      value = JsonInclude.Include.CUSTOM,
+      valueFilter = NullableNonemptyFilter.class
+  )
+  @JsonProperty("prompt_cache_key")
+  private Optional<String> _getPromptCacheKey() {
+    return promptCacheKey;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -302,12 +538,12 @@ public final class SendResponsesStreamRequest {
   }
 
   private boolean equalTo(SendResponsesStreamRequest other) {
-    return model.equals(other.model) && input.equals(other.input) && instructions.equals(other.instructions) && maxOutputTokens.equals(other.maxOutputTokens) && temperature.equals(other.temperature) && topP.equals(other.topP) && tools.equals(other.tools) && toolChoice.equals(other.toolChoice) && text.equals(other.text) && reasoning.equals(other.reasoning) && metadata.equals(other.metadata) && store.equals(other.store) && include.equals(other.include) && previousResponseId.equals(other.previousResponseId) && truncation.equals(other.truncation) && user.equals(other.user) && provider.equals(other.provider) && models.equals(other.models) && verbosity.equals(other.verbosity) && plugins.equals(other.plugins) && cacheControl.equals(other.cacheControl);
+    return model.equals(other.model) && input.equals(other.input) && instructions.equals(other.instructions) && maxOutputTokens.equals(other.maxOutputTokens) && temperature.equals(other.temperature) && topP.equals(other.topP) && tools.equals(other.tools) && toolChoice.equals(other.toolChoice) && text.equals(other.text) && reasoning.equals(other.reasoning) && metadata.equals(other.metadata) && store.equals(other.store) && include.equals(other.include) && previousResponseId.equals(other.previousResponseId) && truncation.equals(other.truncation) && user.equals(other.user) && provider.equals(other.provider) && models.equals(other.models) && verbosity.equals(other.verbosity) && plugins.equals(other.plugins) && cacheControl.equals(other.cacheControl) && parallelToolCalls.equals(other.parallelToolCalls) && promptCacheKey.equals(other.promptCacheKey) && sessionId.equals(other.sessionId) && promptCacheOptions.equals(other.promptCacheOptions) && safetyIdentifier.equals(other.safetyIdentifier) && maxToolCalls.equals(other.maxToolCalls) && stopServerToolsWhen.equals(other.stopServerToolsWhen) && topLogprobs.equals(other.topLogprobs) && contextManagement.equals(other.contextManagement) && modalities.equals(other.modalities) && imageConfig.equals(other.imageConfig) && topK.equals(other.topK) && frequencyPenalty.equals(other.frequencyPenalty) && presencePenalty.equals(other.presencePenalty) && stop.equals(other.stop) && background.equals(other.background) && conversation.equals(other.conversation) && streamOptions.equals(other.streamOptions) && prompt.equals(other.prompt);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.model, this.input, this.instructions, this.maxOutputTokens, this.temperature, this.topP, this.tools, this.toolChoice, this.text, this.reasoning, this.metadata, this.store, this.include, this.previousResponseId, this.truncation, this.user, this.provider, this.models, this.verbosity, this.plugins, this.cacheControl);
+    return Objects.hash(this.model, this.input, this.instructions, this.maxOutputTokens, this.temperature, this.topP, this.tools, this.toolChoice, this.text, this.reasoning, this.metadata, this.store, this.include, this.previousResponseId, this.truncation, this.user, this.provider, this.models, this.verbosity, this.plugins, this.cacheControl, this.parallelToolCalls, this.promptCacheKey, this.sessionId, this.promptCacheOptions, this.safetyIdentifier, this.maxToolCalls, this.stopServerToolsWhen, this.topLogprobs, this.contextManagement, this.modalities, this.imageConfig, this.topK, this.frequencyPenalty, this.presencePenalty, this.stop, this.background, this.conversation, this.streamOptions, this.prompt);
   }
 
   @java.lang.Override
@@ -365,6 +601,44 @@ public final class SendResponsesStreamRequest {
 
     private Optional<AnthropicCacheControl> cacheControl = Optional.empty();
 
+    private Optional<Boolean> parallelToolCalls = Optional.empty();
+
+    private Optional<String> promptCacheKey = Optional.empty();
+
+    private Optional<String> sessionId = Optional.empty();
+
+    private Optional<Map<String, Object>> promptCacheOptions = Optional.empty();
+
+    private Optional<String> safetyIdentifier = Optional.empty();
+
+    private Optional<Integer> maxToolCalls = Optional.empty();
+
+    private Optional<Object> stopServerToolsWhen = Optional.empty();
+
+    private Optional<Integer> topLogprobs = Optional.empty();
+
+    private Optional<Object> contextManagement = Optional.empty();
+
+    private Optional<List<String>> modalities = Optional.empty();
+
+    private Optional<Map<String, Object>> imageConfig = Optional.empty();
+
+    private Optional<Integer> topK = Optional.empty();
+
+    private Optional<Double> frequencyPenalty = Optional.empty();
+
+    private Optional<Double> presencePenalty = Optional.empty();
+
+    private Optional<SendResponsesStreamRequestStop> stop = Optional.empty();
+
+    private Optional<Boolean> background = Optional.empty();
+
+    private Optional<Object> conversation = Optional.empty();
+
+    private Optional<Object> streamOptions = Optional.empty();
+
+    private Optional<Object> prompt = Optional.empty();
+
     private Map<String, Object> additionalProperties = new HashMap<>();
 
     private Builder() {
@@ -392,6 +666,25 @@ public final class SendResponsesStreamRequest {
       verbosity(other.getVerbosity());
       plugins(other.getPlugins());
       cacheControl(other.getCacheControl());
+      parallelToolCalls(other.getParallelToolCalls());
+      promptCacheKey(other.getPromptCacheKey());
+      sessionId(other.getSessionId());
+      promptCacheOptions(other.getPromptCacheOptions());
+      safetyIdentifier(other.getSafetyIdentifier());
+      maxToolCalls(other.getMaxToolCalls());
+      stopServerToolsWhen(other.getStopServerToolsWhen());
+      topLogprobs(other.getTopLogprobs());
+      contextManagement(other.getContextManagement());
+      modalities(other.getModalities());
+      imageConfig(other.getImageConfig());
+      topK(other.getTopK());
+      frequencyPenalty(other.getFrequencyPenalty());
+      presencePenalty(other.getPresencePenalty());
+      stop(other.getStop());
+      background(other.getBackground());
+      conversation(other.getConversation());
+      streamOptions(other.getStreamOptions());
+      prompt(other.getPrompt());
       return this;
     }
 
@@ -583,7 +876,7 @@ public final class SendResponsesStreamRequest {
     }
 
     /**
-     * <p>Сохранить ответ для последующего извлечения</p>
+     * <p>Ответы не хранятся: допустимо только false, true даёт 400</p>
      */
     @JsonSetter(
         value = "store",
@@ -617,7 +910,7 @@ public final class SendResponsesStreamRequest {
     }
 
     /**
-     * <p>ID предыдущего ответа для multi-turn conversations</p>
+     * <p>Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400</p>
      */
     @JsonSetter(
         value = "previous_response_id",
@@ -634,7 +927,7 @@ public final class SendResponsesStreamRequest {
     }
 
     /**
-     * <p>Стратегия усечения для длинных контекстов</p>
+     * <p>Стратегия усечения. api принимает и строку &quot;auto&quot;/&quot;disabled&quot;, как в OpenAI SDK, и объект {type}</p>
      */
     @JsonSetter(
         value = "truncation",
@@ -754,13 +1047,351 @@ public final class SendResponsesStreamRequest {
       return this;
     }
 
+    /**
+     * <p>Разрешить модели несколько вызовов функций за ход</p>
+     */
+    @JsonSetter(
+        value = "parallel_tool_calls",
+        nulls = Nulls.SKIP
+    )
+    public Builder parallelToolCalls(Optional<Boolean> parallelToolCalls) {
+      this.parallelToolCalls = parallelToolCalls;
+      return this;
+    }
+
+    public Builder parallelToolCalls(Boolean parallelToolCalls) {
+      this.parallelToolCalls = Optional.ofNullable(parallelToolCalls);
+      return this;
+    }
+
+    /**
+     * <p>Ключ кэша промпта. Это же id сессии песочницы: запросы с одним ключом попадают в один контейнер учётной записи.
+     * Другие учётные записи этот контейнер не видят, даже назвав тот же ключ</p>
+     */
+    @JsonSetter(
+        value = "prompt_cache_key",
+        nulls = Nulls.SKIP
+    )
+    public Builder promptCacheKey(Optional<String> promptCacheKey) {
+      this.promptCacheKey = promptCacheKey;
+      return this;
+    }
+
+    public Builder promptCacheKey(String promptCacheKey) {
+      this.promptCacheKey = Optional.ofNullable(promptCacheKey);
+      return this;
+    }
+
+    public Builder promptCacheKey(Nullable<String> promptCacheKey) {
+      if (promptCacheKey.isNull()) {
+        this.promptCacheKey = null;
+      }
+      else if (promptCacheKey.isEmpty()) {
+        this.promptCacheKey = Optional.empty();
+      }
+      else {
+        this.promptCacheKey = Optional.of(promptCacheKey.get());
+      }
+      return this;
+    }
+
+    /**
+     * <p>Id сессии: держит запросы на одном провайдере ради кэша и задаёт контейнер песочницы (как prompt_cache_key).
+     * Заголовок x-session-id равносилен полю; поле важнее заголовка</p>
+     */
+    @JsonSetter(
+        value = "session_id",
+        nulls = Nulls.SKIP
+    )
+    public Builder sessionId(Optional<String> sessionId) {
+      this.sessionId = sessionId;
+      return this;
+    }
+
+    public Builder sessionId(String sessionId) {
+      this.sessionId = Optional.ofNullable(sessionId);
+      return this;
+    }
+
+    /**
+     * <p>Настройки кэша промпта поставщика, передаются как есть</p>
+     */
+    @JsonSetter(
+        value = "prompt_cache_options",
+        nulls = Nulls.SKIP
+    )
+    public Builder promptCacheOptions(Optional<Map<String, Object>> promptCacheOptions) {
+      this.promptCacheOptions = promptCacheOptions;
+      return this;
+    }
+
+    public Builder promptCacheOptions(Map<String, Object> promptCacheOptions) {
+      this.promptCacheOptions = Optional.ofNullable(promptCacheOptions);
+      return this;
+    }
+
+    /**
+     * <p>Стабильный идентификатор конечного пользователя клиента для политик безопасности провайдера</p>
+     */
+    @JsonSetter(
+        value = "safety_identifier",
+        nulls = Nulls.SKIP
+    )
+    public Builder safetyIdentifier(Optional<String> safetyIdentifier) {
+      this.safetyIdentifier = safetyIdentifier;
+      return this;
+    }
+
+    public Builder safetyIdentifier(String safetyIdentifier) {
+      this.safetyIdentifier = Optional.ofNullable(safetyIdentifier);
+      return this;
+    }
+
+    /**
+     * <p>Предел шагов встроенных инструментов за ответ</p>
+     */
+    @JsonSetter(
+        value = "max_tool_calls",
+        nulls = Nulls.SKIP
+    )
+    public Builder maxToolCalls(Optional<Integer> maxToolCalls) {
+      this.maxToolCalls = maxToolCalls;
+      return this;
+    }
+
+    public Builder maxToolCalls(Integer maxToolCalls) {
+      this.maxToolCalls = Optional.ofNullable(maxToolCalls);
+      return this;
+    }
+
+    /**
+     * <p>Условие остановки встроенных инструментов, передаётся как есть</p>
+     */
+    @JsonSetter(
+        value = "stop_server_tools_when",
+        nulls = Nulls.SKIP
+    )
+    public Builder stopServerToolsWhen(Optional<Object> stopServerToolsWhen) {
+      this.stopServerToolsWhen = stopServerToolsWhen;
+      return this;
+    }
+
+    public Builder stopServerToolsWhen(Object stopServerToolsWhen) {
+      this.stopServerToolsWhen = Optional.ofNullable(stopServerToolsWhen);
+      return this;
+    }
+
+    /**
+     * <p>Сколько альтернатив токена вернуть в logprobs (0–20)</p>
+     */
+    @JsonSetter(
+        value = "top_logprobs",
+        nulls = Nulls.SKIP
+    )
+    public Builder topLogprobs(Optional<Integer> topLogprobs) {
+      this.topLogprobs = topLogprobs;
+      return this;
+    }
+
+    public Builder topLogprobs(Integer topLogprobs) {
+      this.topLogprobs = Optional.ofNullable(topLogprobs);
+      return this;
+    }
+
+    /**
+     * <p>Управление контекстом (компакция), передаётся как есть; работает у моделей, которые это поддерживают</p>
+     */
+    @JsonSetter(
+        value = "context_management",
+        nulls = Nulls.SKIP
+    )
+    public Builder contextManagement(Optional<Object> contextManagement) {
+      this.contextManagement = contextManagement;
+      return this;
+    }
+
+    public Builder contextManagement(Object contextManagement) {
+      this.contextManagement = Optional.ofNullable(contextManagement);
+      return this;
+    }
+
+    /**
+     * <p>Модальности ответа, например [&quot;text&quot;, &quot;image&quot;]</p>
+     */
+    @JsonSetter(
+        value = "modalities",
+        nulls = Nulls.SKIP
+    )
+    public Builder modalities(Optional<List<String>> modalities) {
+      this.modalities = modalities;
+      return this;
+    }
+
+    public Builder modalities(List<String> modalities) {
+      this.modalities = Optional.ofNullable(modalities);
+      return this;
+    }
+
+    /**
+     * <p>Параметры генерации изображения у моделей с выводом картинок, передаются как есть</p>
+     */
+    @JsonSetter(
+        value = "image_config",
+        nulls = Nulls.SKIP
+    )
+    public Builder imageConfig(Optional<Map<String, Object>> imageConfig) {
+      this.imageConfig = imageConfig;
+      return this;
+    }
+
+    public Builder imageConfig(Map<String, Object> imageConfig) {
+      this.imageConfig = Optional.ofNullable(imageConfig);
+      return this;
+    }
+
+    /**
+     * <p>Top-k sampling</p>
+     */
+    @JsonSetter(
+        value = "top_k",
+        nulls = Nulls.SKIP
+    )
+    public Builder topK(Optional<Integer> topK) {
+      this.topK = topK;
+      return this;
+    }
+
+    public Builder topK(Integer topK) {
+      this.topK = Optional.ofNullable(topK);
+      return this;
+    }
+
+    /**
+     * <p>Штраф за частоту токенов</p>
+     */
+    @JsonSetter(
+        value = "frequency_penalty",
+        nulls = Nulls.SKIP
+    )
+    public Builder frequencyPenalty(Optional<Double> frequencyPenalty) {
+      this.frequencyPenalty = frequencyPenalty;
+      return this;
+    }
+
+    public Builder frequencyPenalty(Double frequencyPenalty) {
+      this.frequencyPenalty = Optional.ofNullable(frequencyPenalty);
+      return this;
+    }
+
+    /**
+     * <p>Штраф за присутствие токенов</p>
+     */
+    @JsonSetter(
+        value = "presence_penalty",
+        nulls = Nulls.SKIP
+    )
+    public Builder presencePenalty(Optional<Double> presencePenalty) {
+      this.presencePenalty = presencePenalty;
+      return this;
+    }
+
+    public Builder presencePenalty(Double presencePenalty) {
+      this.presencePenalty = Optional.ofNullable(presencePenalty);
+      return this;
+    }
+
+    /**
+     * <p>Стоп-последовательности: строка или массив строк</p>
+     */
+    @JsonSetter(
+        value = "stop",
+        nulls = Nulls.SKIP
+    )
+    public Builder stop(Optional<SendResponsesStreamRequestStop> stop) {
+      this.stop = stop;
+      return this;
+    }
+
+    public Builder stop(SendResponsesStreamRequestStop stop) {
+      this.stop = Optional.ofNullable(stop);
+      return this;
+    }
+
+    /**
+     * <p>Не поддерживается: фонового режима нет. true даёт 400</p>
+     */
+    @JsonSetter(
+        value = "background",
+        nulls = Nulls.SKIP
+    )
+    public Builder background(Optional<Boolean> background) {
+      this.background = background;
+      return this;
+    }
+
+    public Builder background(Boolean background) {
+      this.background = Optional.ofNullable(background);
+      return this;
+    }
+
+    /**
+     * <p>Не поддерживается: диалоги не хранятся. Любое значение, кроме null, даёт 400</p>
+     */
+    @JsonSetter(
+        value = "conversation",
+        nulls = Nulls.SKIP
+    )
+    public Builder conversation(Optional<Object> conversation) {
+      this.conversation = conversation;
+      return this;
+    }
+
+    public Builder conversation(Object conversation) {
+      this.conversation = Optional.ofNullable(conversation);
+      return this;
+    }
+
+    /**
+     * <p>Не поддерживается: любое значение, кроме null, даёт 400</p>
+     */
+    @JsonSetter(
+        value = "stream_options",
+        nulls = Nulls.SKIP
+    )
+    public Builder streamOptions(Optional<Object> streamOptions) {
+      this.streamOptions = streamOptions;
+      return this;
+    }
+
+    public Builder streamOptions(Object streamOptions) {
+      this.streamOptions = Optional.ofNullable(streamOptions);
+      return this;
+    }
+
+    /**
+     * <p>Не поддерживается: сохранённых шаблонов промптов нет. Любое значение, кроме null, даёт 400</p>
+     */
+    @JsonSetter(
+        value = "prompt",
+        nulls = Nulls.SKIP
+    )
+    public Builder prompt(Optional<Object> prompt) {
+      this.prompt = prompt;
+      return this;
+    }
+
+    public Builder prompt(Object prompt) {
+      this.prompt = Optional.ofNullable(prompt);
+      return this;
+    }
+
     public SendResponsesStreamRequest build() {
-      return new SendResponsesStreamRequest(model, input, instructions, maxOutputTokens, temperature, topP, tools, toolChoice, text, reasoning, metadata, store, include, previousResponseId, truncation, user, provider, models, verbosity, plugins, cacheControl, additionalProperties);
+      return new SendResponsesStreamRequest(model, input, instructions, maxOutputTokens, temperature, topP, tools, toolChoice, text, reasoning, metadata, store, include, previousResponseId, truncation, user, provider, models, verbosity, plugins, cacheControl, parallelToolCalls, promptCacheKey, sessionId, promptCacheOptions, safetyIdentifier, maxToolCalls, stopServerToolsWhen, topLogprobs, contextManagement, modalities, imageConfig, topK, frequencyPenalty, presencePenalty, stop, background, conversation, streamOptions, prompt, additionalProperties);
     }
 
     @JsonAnySetter
     private void putAdditionalPropertyFromJson(String key, Object value) {
-      if (key.equalsIgnoreCase("model") || key.equalsIgnoreCase("input") || key.equalsIgnoreCase("instructions") || key.equalsIgnoreCase("stream") || key.equalsIgnoreCase("max_output_tokens") || key.equalsIgnoreCase("temperature") || key.equalsIgnoreCase("top_p") || key.equalsIgnoreCase("tools") || key.equalsIgnoreCase("tool_choice") || key.equalsIgnoreCase("text") || key.equalsIgnoreCase("reasoning") || key.equalsIgnoreCase("metadata") || key.equalsIgnoreCase("store") || key.equalsIgnoreCase("include") || key.equalsIgnoreCase("previous_response_id") || key.equalsIgnoreCase("truncation") || key.equalsIgnoreCase("user") || key.equalsIgnoreCase("provider") || key.equalsIgnoreCase("models") || key.equalsIgnoreCase("verbosity") || key.equalsIgnoreCase("plugins") || key.equalsIgnoreCase("cache_control")) {
+      if (key.equalsIgnoreCase("model") || key.equalsIgnoreCase("input") || key.equalsIgnoreCase("instructions") || key.equalsIgnoreCase("stream") || key.equalsIgnoreCase("max_output_tokens") || key.equalsIgnoreCase("temperature") || key.equalsIgnoreCase("top_p") || key.equalsIgnoreCase("tools") || key.equalsIgnoreCase("tool_choice") || key.equalsIgnoreCase("text") || key.equalsIgnoreCase("reasoning") || key.equalsIgnoreCase("metadata") || key.equalsIgnoreCase("store") || key.equalsIgnoreCase("include") || key.equalsIgnoreCase("previous_response_id") || key.equalsIgnoreCase("truncation") || key.equalsIgnoreCase("user") || key.equalsIgnoreCase("provider") || key.equalsIgnoreCase("models") || key.equalsIgnoreCase("verbosity") || key.equalsIgnoreCase("plugins") || key.equalsIgnoreCase("cache_control") || key.equalsIgnoreCase("parallel_tool_calls") || key.equalsIgnoreCase("prompt_cache_key") || key.equalsIgnoreCase("session_id") || key.equalsIgnoreCase("prompt_cache_options") || key.equalsIgnoreCase("safety_identifier") || key.equalsIgnoreCase("max_tool_calls") || key.equalsIgnoreCase("stop_server_tools_when") || key.equalsIgnoreCase("top_logprobs") || key.equalsIgnoreCase("context_management") || key.equalsIgnoreCase("modalities") || key.equalsIgnoreCase("image_config") || key.equalsIgnoreCase("top_k") || key.equalsIgnoreCase("frequency_penalty") || key.equalsIgnoreCase("presence_penalty") || key.equalsIgnoreCase("stop") || key.equalsIgnoreCase("background") || key.equalsIgnoreCase("conversation") || key.equalsIgnoreCase("stream_options") || key.equalsIgnoreCase("prompt")) {
         return;
       }
       this.additionalProperties.put(key, value);

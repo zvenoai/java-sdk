@@ -9,6 +9,7 @@ import ai.zveno.core.Suppliers;
 import ai.zveno.resources.activity.ActivityClient;
 import ai.zveno.resources.audio.AudioClient;
 import ai.zveno.resources.chat.ChatClient;
+import ai.zveno.resources.containers.ContainersClient;
 import ai.zveno.resources.credits.CreditsClient;
 import ai.zveno.resources.embeddings.EmbeddingsClient;
 import ai.zveno.resources.files.FilesClient;
@@ -33,6 +34,8 @@ public class ZvenoAI implements AutoCloseable {
   protected final Supplier<AudioClient> audioClient;
 
   protected final Supplier<ChatClient> chatClient;
+
+  protected final Supplier<ContainersClient> containersClient;
 
   protected final Supplier<CreditsClient> creditsClient;
 
@@ -63,6 +66,7 @@ public class ZvenoAI implements AutoCloseable {
     this.activityClient = Suppliers.memoize(() -> new ActivityClient(clientOptions));
     this.audioClient = Suppliers.memoize(() -> new AudioClient(clientOptions));
     this.chatClient = Suppliers.memoize(() -> new ChatClient(clientOptions));
+    this.containersClient = Suppliers.memoize(() -> new ContainersClient(clientOptions));
     this.creditsClient = Suppliers.memoize(() -> new CreditsClient(clientOptions));
     this.embeddingsClient = Suppliers.memoize(() -> new EmbeddingsClient(clientOptions));
     this.filesClient = Suppliers.memoize(() -> new FilesClient(clientOptions));
@@ -87,6 +91,10 @@ public class ZvenoAI implements AutoCloseable {
 
   public ChatClient chat() {
     return this.chatClient.get();
+  }
+
+  public ContainersClient containers() {
+    return this.containersClient.get();
   }
 
   public CreditsClient credits() {

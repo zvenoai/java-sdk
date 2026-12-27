@@ -7,6 +7,7 @@ package ai.zveno.resources.files;
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.RequestOptions;
 import ai.zveno.resources.files.requests.DeleteFilesRequest;
+import ai.zveno.resources.files.requests.GetContentFilesRequest;
 import ai.zveno.resources.files.requests.GetFilesRequest;
 import ai.zveno.resources.files.requests.ListFilesRequest;
 import ai.zveno.resources.files.requests.RoutesFileUploadMultipart;
@@ -177,5 +178,38 @@ public class FilesClient {
   public DeleteFilesResponse delete(String fileId, DeleteFilesRequest request,
       RequestOptions requestOptions) {
     return this.rawClient.delete(fileId, request, requestOptions).body();
+  }
+
+  /**
+   * Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+   * сервисом; загруженный клиентом файл получает 400.
+   */
+  public InputStream getContent(String fileId) {
+    return this.rawClient.getContent(fileId).body();
+  }
+
+  /**
+   * Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+   * сервисом; загруженный клиентом файл получает 400.
+   */
+  public InputStream getContent(String fileId, RequestOptions requestOptions) {
+    return this.rawClient.getContent(fileId, requestOptions).body();
+  }
+
+  /**
+   * Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+   * сервисом; загруженный клиентом файл получает 400.
+   */
+  public InputStream getContent(String fileId, GetContentFilesRequest request) {
+    return this.rawClient.getContent(fileId, request).body();
+  }
+
+  /**
+   * Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+   * сервисом; загруженный клиентом файл получает 400.
+   */
+  public InputStream getContent(String fileId, GetContentFilesRequest request,
+      RequestOptions requestOptions) {
+    return this.rawClient.getContent(fileId, request, requestOptions).body();
   }
 }

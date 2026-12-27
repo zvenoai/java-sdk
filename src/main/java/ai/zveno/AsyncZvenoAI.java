@@ -9,6 +9,7 @@ import ai.zveno.core.Suppliers;
 import ai.zveno.resources.activity.AsyncActivityClient;
 import ai.zveno.resources.audio.AsyncAudioClient;
 import ai.zveno.resources.chat.AsyncChatClient;
+import ai.zveno.resources.containers.AsyncContainersClient;
 import ai.zveno.resources.credits.AsyncCreditsClient;
 import ai.zveno.resources.embeddings.AsyncEmbeddingsClient;
 import ai.zveno.resources.files.AsyncFilesClient;
@@ -33,6 +34,8 @@ public class AsyncZvenoAI implements AutoCloseable {
   protected final Supplier<AsyncAudioClient> audioClient;
 
   protected final Supplier<AsyncChatClient> chatClient;
+
+  protected final Supplier<AsyncContainersClient> containersClient;
 
   protected final Supplier<AsyncCreditsClient> creditsClient;
 
@@ -63,6 +66,7 @@ public class AsyncZvenoAI implements AutoCloseable {
     this.activityClient = Suppliers.memoize(() -> new AsyncActivityClient(clientOptions));
     this.audioClient = Suppliers.memoize(() -> new AsyncAudioClient(clientOptions));
     this.chatClient = Suppliers.memoize(() -> new AsyncChatClient(clientOptions));
+    this.containersClient = Suppliers.memoize(() -> new AsyncContainersClient(clientOptions));
     this.creditsClient = Suppliers.memoize(() -> new AsyncCreditsClient(clientOptions));
     this.embeddingsClient = Suppliers.memoize(() -> new AsyncEmbeddingsClient(clientOptions));
     this.filesClient = Suppliers.memoize(() -> new AsyncFilesClient(clientOptions));
@@ -87,6 +91,10 @@ public class AsyncZvenoAI implements AutoCloseable {
 
   public AsyncChatClient chat() {
     return this.chatClient.get();
+  }
+
+  public AsyncContainersClient containers() {
+    return this.containersClient.get();
   }
 
   public AsyncCreditsClient credits() {

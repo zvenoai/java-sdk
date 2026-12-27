@@ -829,6 +829,287 @@ client.chat().sendStream(
 </dl>
 </details>
 
+## Containers
+<details><summary><code>client.containers.list() -> ContainerList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает контейнеры учётной записи, созданные через `POST /v1/containers`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.containers().list(
+    ListContainersRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `Optional<Integer>` — Размер страницы, 1–100, по умолчанию 20
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**after:** `Optional<String>` — Курсор: `last_id` предыдущей страницы
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**order:** `Optional<ListContainersRequestOrder>` — Порядок по времени создания: `desc` (по умолчанию) или `asc`
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.create(request) -> Container</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Создаёт контейнер.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.containers().create(
+    CreateContainerRequest
+        .builder()
+        .name("name")
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**name:** `String` — Название контейнера, до 256 символов
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fileIds:** `Optional<List<String>>` 
+
+Свои файлы Files API (`file_…`), до 20. Они появятся в домашнем каталоге
+контейнера при первом запросе с ним
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**expiresAfter:** `Optional<ContainerExpiresAfter>` — Принимается для совместимости: поставщик усыпляет контейнер после 5 минут простоя
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**memoryLimit:** `Optional<String>` — Принимается и сохраняется для совместимости, на песочницу не влияет
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.get(containerId) -> Container</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает контейнер.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.containers().get(
+    "container_id",
+    GetContainersRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**containerId:** `String` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.delete(containerId) -> ContainerDeleted</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Удаляет контейнер: дальше он и его файлы недоступны клиенту (404 в ручках
+контейнера и в `/v1/responses`). Песочницу поставщик удаляет сам, через
+30 дней после последнего использования.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.containers().delete(
+    "container_id",
+    DeleteContainersRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**containerId:** `String` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Credits
 <details><summary><code>client.credits.get() -> CreditsResponse</code></summary>
 <dl>
@@ -1347,6 +1628,74 @@ client.files().get(
 client.files().delete(
     "file_id",
     DeleteFilesRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**fileId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**anthropicVersion:** `Optional<String>` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.files.getContent(fileId) -> InputStream</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+сервисом; загруженный клиентом файл получает 400.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.files().getContent(
+    "file_id",
+    GetContentFilesRequest
         .builder()
         .build()
 );
@@ -2002,7 +2351,7 @@ client.messages().sendStream(
 
 Поддерживает:
 - Поиск по названию, вендору и описанию (`search`)
-- Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation)
+- Фильтрацию по типу модели (`model_type`: chat, audio_transcription, video_generation, image_generation, embeddings)
 - Фильтрацию по выходным модальностям (`output_modality`: text, image, audio, embeddings, video)
 - Гибкую сортировку (по цене, контексту, рейтингу и др.)
 - Пагинацию
@@ -2052,9 +2401,9 @@ client.models().list(
 
 **modelType:** `Optional<String>` 
 
-Фильтр по типу модели (chat, audio_transcription, video_generation, image_generation); другое значение — 400.
+Фильтр по типу модели (chat, audio_transcription, video_generation, image_generation, embeddings); другое значение — 400.
 Без фильтра возвращаются только chat и audio_transcription.
-Модели embeddings — в GET /v1/embeddings/models.
+Модели embeddings отдаются только по model_type=embeddings; тот же список — в GET /v1/embeddings/models.
     
 </dd>
 </dl>
@@ -2382,9 +2731,16 @@ client.rerank().rerank(
 - Function calling / tool use
 - Structured output (JSON schema)
 - Reasoning (extended thinking)
-- Multi-turn conversations (`previous_response_id`)
 - Мульти-модельный fallback (`models: [...]`)
 - Настройки выбора провайдера (`provider`)
+
+Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в `input`.
+400 до списания: `previous_response_id` (непустой), элементы `item_reference`, `store: true`,
+`background: true`, `conversation`, `stream_options`, `prompt`.
+
+Инструменты: `function`, `custom`, `namespace` (только с функциями внутри) и `web_search`.
+Другие типы, в том числе внутри `namespace` и в `tool_choice`, дают 400 до списания.
+В массивах `file_ids` допускаются только свои файлы (`file_…`), чужой или неизвестный id — 404.
 
 Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
 
@@ -2518,7 +2874,7 @@ client.responses().sendStream(
 <dl>
 <dd>
 
-**store:** `Optional<Boolean>` — Сохранить ответ для последующего извлечения
+**store:** `Optional<Boolean>` — Ответы не хранятся: допустимо только false, true даёт 400
     
 </dd>
 </dl>
@@ -2534,7 +2890,7 @@ client.responses().sendStream(
 <dl>
 <dd>
 
-**previousResponseId:** `Optional<String>` — ID предыдущего ответа для multi-turn conversations
+**previousResponseId:** `Optional<String>` — Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
     
 </dd>
 </dl>
@@ -2542,7 +2898,7 @@ client.responses().sendStream(
 <dl>
 <dd>
 
-**truncation:** `Optional<ResponsesTruncationConfig>` — Стратегия усечения для длинных контекстов
+**truncation:** `Optional<ResponsesTruncationConfig>` — Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
     
 </dd>
 </dl>
@@ -2595,6 +2951,164 @@ client.responses().sendStream(
 Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
 Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
 У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parallelToolCalls:** `Optional<Boolean>` — Разрешить модели несколько вызовов функций за ход
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**promptCacheKey:** `Optional<String>` 
+
+Ключ кэша промпта. Это же id сессии песочницы: запросы с одним ключом попадают в один контейнер учётной записи.
+Другие учётные записи этот контейнер не видят, даже назвав тот же ключ
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sessionId:** `Optional<String>` 
+
+Id сессии: держит запросы на одном провайдере ради кэша и задаёт контейнер песочницы (как prompt_cache_key).
+Заголовок x-session-id равносилен полю; поле важнее заголовка
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**promptCacheOptions:** `Optional<Map<String, Object>>` — Настройки кэша промпта поставщика, передаются как есть
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**safetyIdentifier:** `Optional<String>` — Стабильный идентификатор конечного пользователя клиента для политик безопасности провайдера
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**maxToolCalls:** `Optional<Integer>` — Предел шагов встроенных инструментов за ответ
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stopServerToolsWhen:** `Optional<Object>` — Условие остановки встроенных инструментов, передаётся как есть
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**topLogprobs:** `Optional<Integer>` — Сколько альтернатив токена вернуть в logprobs (0–20)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contextManagement:** `Optional<Object>` — Управление контекстом (компакция), передаётся как есть; работает у моделей, которые это поддерживают
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**modalities:** `Optional<List<String>>` — Модальности ответа, например ["text", "image"]
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**imageConfig:** `Optional<Map<String, Object>>` — Параметры генерации изображения у моделей с выводом картинок, передаются как есть
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**topK:** `Optional<Integer>` — Top-k sampling
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**frequencyPenalty:** `Optional<Double>` — Штраф за частоту токенов
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**presencePenalty:** `Optional<Double>` — Штраф за присутствие токенов
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stop:** `Optional<SendResponsesStreamRequestStop>` — Стоп-последовательности: строка или массив строк
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**background:** `Optional<Boolean>` — Не поддерживается: фонового режима нет. true даёт 400
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**conversation:** `Optional<Object>` — Не поддерживается: диалоги не хранятся. Любое значение, кроме null, даёт 400
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**streamOptions:** `Optional<Object>` — Не поддерживается: любое значение, кроме null, даёт 400
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `Optional<Object>` — Не поддерживается: сохранённых шаблонов промптов нет. Любое значение, кроме null, даёт 400
     
 </dd>
 </dl>
@@ -2628,9 +3142,16 @@ client.responses().sendStream(
 - Function calling / tool use
 - Structured output (JSON schema)
 - Reasoning (extended thinking)
-- Multi-turn conversations (`previous_response_id`)
 - Мульти-модельный fallback (`models: [...]`)
 - Настройки выбора провайдера (`provider`)
+
+Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в `input`.
+400 до списания: `previous_response_id` (непустой), элементы `item_reference`, `store: true`,
+`background: true`, `conversation`, `stream_options`, `prompt`.
+
+Инструменты: `function`, `custom`, `namespace` (только с функциями внутри) и `web_search`.
+Другие типы, в том числе внутри `namespace` и в `tool_choice`, дают 400 до списания.
+В массивах `file_ids` допускаются только свои файлы (`file_…`), чужой или неизвестный id — 404.
 
 Модель указывается в формате `vendor/model` (например, `openai/gpt-4o`, `anthropic/claude-sonnet-4-20250514`).
 
@@ -2764,7 +3285,7 @@ client.responses().sendStream(
 <dl>
 <dd>
 
-**store:** `Optional<Boolean>` — Сохранить ответ для последующего извлечения
+**store:** `Optional<Boolean>` — Ответы не хранятся: допустимо только false, true даёт 400
     
 </dd>
 </dl>
@@ -2780,7 +3301,7 @@ client.responses().sendStream(
 <dl>
 <dd>
 
-**previousResponseId:** `Optional<String>` — ID предыдущего ответа для multi-turn conversations
+**previousResponseId:** `Optional<String>` — Не поддерживается: запросы без состояния, передавайте весь диалог в input. Непустое значение даёт 400
     
 </dd>
 </dl>
@@ -2788,7 +3309,7 @@ client.responses().sendStream(
 <dl>
 <dd>
 
-**truncation:** `Optional<ResponsesTruncationConfig>` — Стратегия усечения для длинных контекстов
+**truncation:** `Optional<ResponsesTruncationConfig>` — Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
     
 </dd>
 </dl>
@@ -2841,6 +3362,164 @@ client.responses().sendStream(
 Автоматический кэш промпта (Claude): поставщик ставит точку кэша на последний кэшируемый блок.
 Явная точка в элементе input — prompt_cache_breakpoint: true у части input_text (срок 5 минут).
 У ключа с prompt_cache_enabled ставится сервером, если в запросе нет ни одной пометки кэша.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**parallelToolCalls:** `Optional<Boolean>` — Разрешить модели несколько вызовов функций за ход
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**promptCacheKey:** `Optional<String>` 
+
+Ключ кэша промпта. Это же id сессии песочницы: запросы с одним ключом попадают в один контейнер учётной записи.
+Другие учётные записи этот контейнер не видят, даже назвав тот же ключ
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sessionId:** `Optional<String>` 
+
+Id сессии: держит запросы на одном провайдере ради кэша и задаёт контейнер песочницы (как prompt_cache_key).
+Заголовок x-session-id равносилен полю; поле важнее заголовка
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**promptCacheOptions:** `Optional<Map<String, Object>>` — Настройки кэша промпта поставщика, передаются как есть
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**safetyIdentifier:** `Optional<String>` — Стабильный идентификатор конечного пользователя клиента для политик безопасности провайдера
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**maxToolCalls:** `Optional<Integer>` — Предел шагов встроенных инструментов за ответ
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stopServerToolsWhen:** `Optional<Object>` — Условие остановки встроенных инструментов, передаётся как есть
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**topLogprobs:** `Optional<Integer>` — Сколько альтернатив токена вернуть в logprobs (0–20)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contextManagement:** `Optional<Object>` — Управление контекстом (компакция), передаётся как есть; работает у моделей, которые это поддерживают
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**modalities:** `Optional<List<String>>` — Модальности ответа, например ["text", "image"]
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**imageConfig:** `Optional<Map<String, Object>>` — Параметры генерации изображения у моделей с выводом картинок, передаются как есть
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**topK:** `Optional<Integer>` — Top-k sampling
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**frequencyPenalty:** `Optional<Double>` — Штраф за частоту токенов
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**presencePenalty:** `Optional<Double>` — Штраф за присутствие токенов
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**stop:** `Optional<SendResponsesRequestStop>` — Стоп-последовательности: строка или массив строк
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**background:** `Optional<Boolean>` — Не поддерживается: фонового режима нет. true даёт 400
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**conversation:** `Optional<Object>` — Не поддерживается: диалоги не хранятся. Любое значение, кроме null, даёт 400
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**streamOptions:** `Optional<Object>` — Не поддерживается: любое значение, кроме null, даёт 400
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**prompt:** `Optional<Object>` — Не поддерживается: сохранённых шаблонов промптов нет. Любое значение, кроме null, даёт 400
     
 </dd>
 </dl>
@@ -3171,6 +3850,423 @@ client.videos().getContent(
 <dd>
 
 **range:** `Optional<String>` — Range-заголовок для частичной загрузки
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Containers Files
+<details><summary><code>client.containers.files.list(containerId) -> ContainerFileList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает файлы контейнера.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.containers().files().list(
+    "container_id",
+    ListFilesRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**containerId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Optional<Integer>` — Размер страницы, 1–1000, по умолчанию 100
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**after:** `Optional<String>` — Курсор: `last_id` предыдущей страницы
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.upload(containerId, request) -> ContainerFile</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Добавляет файл в контейнер: новый файл (multipart `file`) сохраняется в Files
+API учётной записи (лимиты Files API), либо берётся свой `file_id`. Файл
+появится в домашнем каталоге при следующем запросе с этим контейнером под
+именем `<последние 8 символов id>-<имя файла>`; до этого его нет в списке
+файлов контейнера. Только для контейнеров, созданных через `POST /v1/containers`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.containers().files().upload(
+    "container_id",
+    Optional.empty(),
+    RoutesContainerFileUploadMultipart
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**containerId:** `String` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.get(containerId, fileId) -> ContainerFile</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Возвращает метаданные файла контейнера.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.containers().files().get(
+    "container_id",
+    "file_id",
+    GetFilesRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**containerId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fileId:** `String` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.delete(containerId, fileId) -> ContainerFileDeleted</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Скрывает файл: он пропадает из списка и метаданных, содержимое больше не
+отдаётся. Удалить файл внутри песочницы поставщик не даёт: модель видит его,
+пока он не истечёт (30 дней после последнего использования контейнера).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.containers().files().delete(
+    "container_id",
+    "file_id",
+    DeleteFilesRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**containerId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fileId:** `String` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.getContent(containerId, fileId) -> InputStream</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Отдаёт содержимое файла контейнера потоком.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.containers().files().getContent(
+    "container_id",
+    "file_id",
+    GetContentFilesRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**containerId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fileId:** `String` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.containers.files.promote(containerId, fileId) -> OpenAiFile</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Сохраняет копию файла контейнера в Files API учётной записи. Новый файл
+(`file_…`) можно скачать через `GET /v1/files/{file_id}/content` и подключать
+к запросам. Копия входит в лимиты Files API (100 файлов и 500 МБ на учётную
+запись, превышение — 400).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.containers().files().promote(
+    "container_id",
+    "file_id",
+    PromoteFilesRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**containerId:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fileId:** `String` 
     
 </dd>
 </dl>

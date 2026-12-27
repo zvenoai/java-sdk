@@ -46,7 +46,7 @@ public class AsyncRawModelsClient {
    * <p>Поддерживает:</p>
    * <ul>
    * <li>Поиск по названию, вендору и описанию (<code>search</code>)</li>
-   * <li>Фильтрацию по типу модели (<code>model_type</code>: chat, audio_transcription, video_generation, image_generation)</li>
+   * <li>Фильтрацию по типу модели (<code>model_type</code>: chat, audio_transcription, video_generation, image_generation, embeddings)</li>
    * <li>Фильтрацию по выходным модальностям (<code>output_modality</code>: text, image, audio, embeddings, video)</li>
    * <li>Гибкую сортировку (по цене, контексту, рейтингу и др.)</li>
    * <li>Пагинацию</li>
@@ -64,7 +64,7 @@ public class AsyncRawModelsClient {
    * <p>Поддерживает:</p>
    * <ul>
    * <li>Поиск по названию, вендору и описанию (<code>search</code>)</li>
-   * <li>Фильтрацию по типу модели (<code>model_type</code>: chat, audio_transcription, video_generation, image_generation)</li>
+   * <li>Фильтрацию по типу модели (<code>model_type</code>: chat, audio_transcription, video_generation, image_generation, embeddings)</li>
    * <li>Фильтрацию по выходным модальностям (<code>output_modality</code>: text, image, audio, embeddings, video)</li>
    * <li>Гибкую сортировку (по цене, контексту, рейтингу и др.)</li>
    * <li>Пагинацию</li>
@@ -83,7 +83,7 @@ public class AsyncRawModelsClient {
    * <p>Поддерживает:</p>
    * <ul>
    * <li>Поиск по названию, вендору и описанию (<code>search</code>)</li>
-   * <li>Фильтрацию по типу модели (<code>model_type</code>: chat, audio_transcription, video_generation, image_generation)</li>
+   * <li>Фильтрацию по типу модели (<code>model_type</code>: chat, audio_transcription, video_generation, image_generation, embeddings)</li>
    * <li>Фильтрацию по выходным модальностям (<code>output_modality</code>: text, image, audio, embeddings, video)</li>
    * <li>Гибкую сортировку (по цене, контексту, рейтингу и др.)</li>
    * <li>Пагинацию</li>
@@ -102,7 +102,7 @@ public class AsyncRawModelsClient {
    * <p>Поддерживает:</p>
    * <ul>
    * <li>Поиск по названию, вендору и описанию (<code>search</code>)</li>
-   * <li>Фильтрацию по типу модели (<code>model_type</code>: chat, audio_transcription, video_generation, image_generation)</li>
+   * <li>Фильтрацию по типу модели (<code>model_type</code>: chat, audio_transcription, video_generation, image_generation, embeddings)</li>
    * <li>Фильтрацию по выходным модальностям (<code>output_modality</code>: text, image, audio, embeddings, video)</li>
    * <li>Гибкую сортировку (по цене, контексту, рейтингу и др.)</li>
    * <li>Пагинацию</li>

@@ -8,6 +8,7 @@ import ai.zveno.core.ClientOptions;
 import ai.zveno.core.RequestOptions;
 import ai.zveno.core.ZvenoAIHttpResponse;
 import ai.zveno.resources.files.requests.DeleteFilesRequest;
+import ai.zveno.resources.files.requests.GetContentFilesRequest;
 import ai.zveno.resources.files.requests.GetFilesRequest;
 import ai.zveno.resources.files.requests.ListFilesRequest;
 import ai.zveno.resources.files.requests.RoutesFileUploadMultipart;
@@ -302,6 +303,67 @@ public class AsyncFilesClient {
       RequestOptions requestOptions) {
     CompletableFuture<ZvenoAIHttpResponse<DeleteFilesResponse>> rawFuture = this.rawClient.delete(fileId, request, requestOptions);
     CompletableFuture<DeleteFilesResponse> future = rawFuture.thenApply(response -> response.body());
+    future.whenComplete((result_, throwable_) -> {
+      if (future.isCancelled()) {
+        rawFuture.cancel(true);
+      }
+    });
+    return future;
+  }
+
+  /**
+   * Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+   * сервисом; загруженный клиентом файл получает 400.
+   */
+  public CompletableFuture<InputStream> getContent(String fileId) {
+    CompletableFuture<ZvenoAIHttpResponse<InputStream>> rawFuture = this.rawClient.getContent(fileId);
+    CompletableFuture<InputStream> future = rawFuture.thenApply(response -> response.body());
+    future.whenComplete((result_, throwable_) -> {
+      if (future.isCancelled()) {
+        rawFuture.cancel(true);
+      }
+    });
+    return future;
+  }
+
+  /**
+   * Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+   * сервисом; загруженный клиентом файл получает 400.
+   */
+  public CompletableFuture<InputStream> getContent(String fileId, RequestOptions requestOptions) {
+    CompletableFuture<ZvenoAIHttpResponse<InputStream>> rawFuture = this.rawClient.getContent(fileId, requestOptions);
+    CompletableFuture<InputStream> future = rawFuture.thenApply(response -> response.body());
+    future.whenComplete((result_, throwable_) -> {
+      if (future.isCancelled()) {
+        rawFuture.cancel(true);
+      }
+    });
+    return future;
+  }
+
+  /**
+   * Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+   * сервисом; загруженный клиентом файл получает 400.
+   */
+  public CompletableFuture<InputStream> getContent(String fileId, GetContentFilesRequest request) {
+    CompletableFuture<ZvenoAIHttpResponse<InputStream>> rawFuture = this.rawClient.getContent(fileId, request);
+    CompletableFuture<InputStream> future = rawFuture.thenApply(response -> response.body());
+    future.whenComplete((result_, throwable_) -> {
+      if (future.isCancelled()) {
+        rawFuture.cancel(true);
+      }
+    });
+    return future;
+  }
+
+  /**
+   * Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+   * сервисом; загруженный клиентом файл получает 400.
+   */
+  public CompletableFuture<InputStream> getContent(String fileId, GetContentFilesRequest request,
+      RequestOptions requestOptions) {
+    CompletableFuture<ZvenoAIHttpResponse<InputStream>> rawFuture = this.rawClient.getContent(fileId, request, requestOptions);
+    CompletableFuture<InputStream> future = rawFuture.thenApply(response -> response.body());
     future.whenComplete((result_, throwable_) -> {
       if (future.isCancelled()) {
         rawFuture.cancel(true);

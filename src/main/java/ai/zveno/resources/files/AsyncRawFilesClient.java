@@ -11,6 +11,7 @@ import ai.zveno.core.ObjectMappers;
 import ai.zveno.core.PathSegments;
 import ai.zveno.core.QueryStringMapper;
 import ai.zveno.core.RequestOptions;
+import ai.zveno.core.ResponseBodyInputStream;
 import ai.zveno.core.RetryInterceptor;
 import ai.zveno.core.ZvenoAIApiException;
 import ai.zveno.core.ZvenoAIException;
@@ -24,6 +25,7 @@ import ai.zveno.errors.ServiceUnavailableError;
 import ai.zveno.errors.TooManyRequestsError;
 import ai.zveno.errors.UnauthorizedError;
 import ai.zveno.resources.files.requests.DeleteFilesRequest;
+import ai.zveno.resources.files.requests.GetContentFilesRequest;
 import ai.zveno.resources.files.requests.GetFilesRequest;
 import ai.zveno.resources.files.requests.ListFilesRequest;
 import ai.zveno.resources.files.requests.RoutesFileUploadMultipart;
@@ -217,6 +219,12 @@ public class AsyncRawFilesClient {
           if (request.getPurpose().isPresent()) {
             multipartBodyBuilder.addFormDataPart("purpose", request.getPurpose().get());
           }
+          if (request.getExpiresAfterAnchor().isPresent()) {
+            multipartBodyBuilder.addFormDataPart("expires_after[anchor]", request.getExpiresAfterAnchor().get().toString());
+          }
+          if (request.getExpiresAfterSeconds().isPresent()) {
+            multipartBodyBuilder.addFormDataPart("expires_after[seconds]", request.getExpiresAfterSeconds().get().toString());
+          }
         }
         catch(Exception e) {
           throw new RuntimeException(e);
@@ -305,6 +313,12 @@ public class AsyncRawFilesClient {
             if (request.getPurpose().isPresent()) {
               multipartBodyBuilder.addFormDataPart("purpose", request.getPurpose().get());
             }
+            if (request.getExpiresAfterAnchor().isPresent()) {
+              multipartBodyBuilder.addFormDataPart("expires_after[anchor]", request.getExpiresAfterAnchor().get().toString());
+            }
+            if (request.getExpiresAfterSeconds().isPresent()) {
+              multipartBodyBuilder.addFormDataPart("expires_after[seconds]", request.getExpiresAfterSeconds().get().toString());
+            }
           }
           catch(Exception e) {
             throw new RuntimeException(e);
@@ -384,6 +398,12 @@ public class AsyncRawFilesClient {
               multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
               if (request.getPurpose().isPresent()) {
                 multipartBodyBuilder.addFormDataPart("purpose", request.getPurpose().get());
+              }
+              if (request.getExpiresAfterAnchor().isPresent()) {
+                multipartBodyBuilder.addFormDataPart("expires_after[anchor]", request.getExpiresAfterAnchor().get().toString());
+              }
+              if (request.getExpiresAfterSeconds().isPresent()) {
+                multipartBodyBuilder.addFormDataPart("expires_after[seconds]", request.getExpiresAfterSeconds().get().toString());
               }
             }
             catch(Exception e) {
@@ -469,6 +489,12 @@ public class AsyncRawFilesClient {
                 multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
                 if (request.getPurpose().isPresent()) {
                   multipartBodyBuilder.addFormDataPart("purpose", request.getPurpose().get());
+                }
+                if (request.getExpiresAfterAnchor().isPresent()) {
+                  multipartBodyBuilder.addFormDataPart("expires_after[anchor]", request.getExpiresAfterAnchor().get().toString());
+                }
+                if (request.getExpiresAfterSeconds().isPresent()) {
+                  multipartBodyBuilder.addFormDataPart("expires_after[seconds]", request.getExpiresAfterSeconds().get().toString());
                 }
               }
               catch(Exception e) {
@@ -560,6 +586,12 @@ public class AsyncRawFilesClient {
                   multipartBodyBuilder.addFormDataPart("file", filename, fs.toRequestBody());
                   if (request.getPurpose().isPresent()) {
                     multipartBodyBuilder.addFormDataPart("purpose", request.getPurpose().get());
+                  }
+                  if (request.getExpiresAfterAnchor().isPresent()) {
+                    multipartBodyBuilder.addFormDataPart("expires_after[anchor]", request.getExpiresAfterAnchor().get().toString());
+                  }
+                  if (request.getExpiresAfterSeconds().isPresent()) {
+                    multipartBodyBuilder.addFormDataPart("expires_after[seconds]", request.getExpiresAfterSeconds().get().toString());
                   }
                 }
                 catch(Exception e) {
@@ -839,4 +871,115 @@ public class AsyncRawFilesClient {
                     });
                     return future;
                   }
-                }
+
+                  /**
+                   * Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+                   * сервисом; загруженный клиентом файл получает 400.
+                   */
+                  public CompletableFuture<ZvenoAIHttpResponse<InputStream>> getContent(
+                      String fileId) {
+                    return getContent(fileId,GetContentFilesRequest.builder().build());
+                  }
+
+                  /**
+                   * Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+                   * сервисом; загруженный клиентом файл получает 400.
+                   */
+                  public CompletableFuture<ZvenoAIHttpResponse<InputStream>> getContent(
+                      String fileId, RequestOptions requestOptions) {
+                    return getContent(fileId,GetContentFilesRequest.builder().build(),requestOptions);
+                  }
+
+                  /**
+                   * Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+                   * сервисом; загруженный клиентом файл получает 400.
+                   */
+                  public CompletableFuture<ZvenoAIHttpResponse<InputStream>> getContent(
+                      String fileId, GetContentFilesRequest request) {
+                    return getContent(fileId,request,null);
+                  }
+
+                  /**
+                   * Возвращает содержимое файла потоком. Скачать можно только файл, созданный
+                   * сервисом; загруженный клиентом файл получает 400.
+                   */
+                  public CompletableFuture<ZvenoAIHttpResponse<InputStream>> getContent(
+                      String fileId, GetContentFilesRequest request,
+                      RequestOptions requestOptions) {
+                    HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
+
+                      .addPathSegments("v1/files")
+                      .addPathSegment(PathSegments.validate(fileId))
+                      .addPathSegments("content");if (requestOptions != null) {
+                        requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                          httpUrl.addQueryParameter(_key, _value);
+                        } );
+                      }
+                      Request.Builder _requestBuilder = new Request.Builder()
+                        .url(httpUrl.build())
+                        .method("GET", null)
+                        .headers(Headers.of(clientOptions.headers(requestOptions)))
+                        .addHeader("Accept", "application/json");
+                      if (request.getAnthropicVersion().isPresent()) {
+                        _requestBuilder.addHeader("anthropic-version", request.getAnthropicVersion().get());
+                      }
+                      Request okhttpRequest = _requestBuilder.build();
+                      OkHttpClient client = clientOptions.httpClient();
+                      if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+                        client = clientOptions.httpClientWithTimeout(requestOptions);
+                      }
+                      if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+                        okhttpRequest = okhttpRequest.newBuilder().tag(RetryInterceptor.MaxRetriesOverride.class, new RetryInterceptor.MaxRetriesOverride(requestOptions.getMaxRetries().get())).build();
+                      }
+                      CompletableFuture<ZvenoAIHttpResponse<InputStream>> future = new CompletableFuture<>();
+                      RetryInterceptor.AsyncCall okhttpCall = RetryInterceptor.newAsyncCall(client, okhttpRequest);
+                      okhttpCall.enqueue(new Callback() {
+                        @Override
+                        public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                          try {
+                            ResponseBody responseBody = response.body();
+                            if (response.isSuccessful()) {
+                              future.complete(new ZvenoAIHttpResponse<>(new ResponseBodyInputStream(response), response));
+                              return;
+                            }
+                            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                            try {
+                              switch (response.code()) {
+                                case 400:future.completeExceptionally(new BadRequestError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                                return;
+                                case 401:future.completeExceptionally(new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                                return;
+                                case 404:future.completeExceptionally(new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                                return;
+                                case 502:future.completeExceptionally(new BadGatewayError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                                return;
+                              }
+                            }
+                            catch (JsonProcessingException ignored) {
+                              // unable to map error response, throwing generic error
+                            }
+                            Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                            future.completeExceptionally(new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response));
+                            return;
+                          }
+                          catch (JsonProcessingException e) {
+                            future.completeExceptionally(new ZvenoAIException("Failed to deserialize response: " + e.getMessage(), e));
+                          }
+                          catch (IOException e) {
+                            future.completeExceptionally(new ZvenoAIException("Network error executing HTTP request", e));
+                          }
+                        }
+
+                        @Override
+                        public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                          future.completeExceptionally(new ZvenoAIException("Network error executing HTTP request", e));
+                        }
+                      });
+                      future.whenComplete((result_, throwable_) -> {
+                        if (future.isCancelled()) {
+                          okhttpCall.cancel();
+                        }
+                      });
+                      return future;
+                    }
+                  }
