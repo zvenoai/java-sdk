@@ -113,3 +113,12 @@ replace(
     "            } catch (Exception e) {\n                System.err.println(\"Failed to parse SSE stream: \"",
     2,
 )
+
+# Ответ с векторами в base64 оплачен, но не разбирался: тип поля — список чисел.
+shutil.copy(PATCHES / "Base64EmbeddingHandler.java", SRC / "core/Base64EmbeddingHandler.java")
+replace(
+    "core/ObjectMappers.java",
+    "    .setDefaultSetterInfo(",
+    "    .addHandler(new Base64EmbeddingHandler())\n    .setDefaultSetterInfo(",
+    1,
+)

@@ -22,6 +22,7 @@ public final class ObjectMappers {
     .registerModule(new JavaTimeModule())
     .registerModule(DateTimeDeserializer.getModule())
     .registerModule(DoubleSerializer.getModule())
+    .addHandler(new Base64EmbeddingHandler())
     .setDefaultSetterInfo(JsonSetter.Value.forValueNulls(Nulls.SKIP))
     .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
     .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
