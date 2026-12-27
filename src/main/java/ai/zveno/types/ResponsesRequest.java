@@ -62,7 +62,7 @@ public final class ResponsesRequest {
 
   private final Optional<String> previousResponseId;
 
-  private final Optional<ResponsesTruncationConfig> truncation;
+  private final Optional<ResponsesRequestTruncation> truncation;
 
   private final Optional<String> user;
 
@@ -122,7 +122,7 @@ public final class ResponsesRequest {
       Optional<Object> toolChoice, Optional<ResponsesTextConfig> text,
       Optional<ResponsesReasoningConfig> reasoning, Optional<Map<String, String>> metadata,
       Optional<Boolean> store, Optional<List<String>> include, Optional<String> previousResponseId,
-      Optional<ResponsesTruncationConfig> truncation, Optional<String> user,
+      Optional<ResponsesRequestTruncation> truncation, Optional<String> user,
       Optional<ProviderPreferences> provider, Optional<List<String>> models,
       Optional<String> verbosity, Optional<Object> plugins,
       Optional<AnthropicCacheControl> cacheControl, Optional<Boolean> parallelToolCalls,
@@ -300,10 +300,10 @@ public final class ResponsesRequest {
   }
 
   /**
-   * @return Стратегия усечения. api принимает и строку &quot;auto&quot;/&quot;disabled&quot;, как в OpenAI SDK, и объект {type}
+   * @return Обрезка длинного контекста — &quot;auto&quot; или &quot;disabled&quot;
    */
   @JsonProperty("truncation")
-  public Optional<ResponsesTruncationConfig> getTruncation() {
+  public Optional<ResponsesRequestTruncation> getTruncation() {
     return truncation;
   }
 
@@ -586,7 +586,7 @@ public final class ResponsesRequest {
 
     private Optional<String> previousResponseId = Optional.empty();
 
-    private Optional<ResponsesTruncationConfig> truncation = Optional.empty();
+    private Optional<ResponsesRequestTruncation> truncation = Optional.empty();
 
     private Optional<String> user = Optional.empty();
 
@@ -944,18 +944,18 @@ public final class ResponsesRequest {
     }
 
     /**
-     * <p>Стратегия усечения. api принимает и строку &quot;auto&quot;/&quot;disabled&quot;, как в OpenAI SDK, и объект {type}</p>
+     * <p>Обрезка длинного контекста — &quot;auto&quot; или &quot;disabled&quot;</p>
      */
     @JsonSetter(
         value = "truncation",
         nulls = Nulls.SKIP
     )
-    public Builder truncation(Optional<ResponsesTruncationConfig> truncation) {
+    public Builder truncation(Optional<ResponsesRequestTruncation> truncation) {
       this.truncation = truncation;
       return this;
     }
 
-    public Builder truncation(ResponsesTruncationConfig truncation) {
+    public Builder truncation(ResponsesRequestTruncation truncation) {
       this.truncation = Optional.ofNullable(truncation);
       return this;
     }

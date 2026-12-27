@@ -2573,6 +2573,46 @@ client.messages().sendStream(
     
 </dd>
 </dl>
+
+<dl>
+<dd>
+
+**cacheControl:** `Optional<AnthropicCacheControl>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**provider:** `Optional<ProviderPreferences>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**models:** `Optional<List<String>>` — Запасные модели по порядку. Вместе с fallbacks не больше трёх
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fallbacks:** `Optional<List<AnthropicFallback>>` — Запасные модели в формате Anthropic. Вместе с models не больше трёх
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**plugins:** `Optional<Object>` — Плагины, например веб-поиск
+    
+</dd>
+</dl>
 </dd>
 </dl>
 
@@ -2754,6 +2794,46 @@ client.messages().sendStream(
 <dd>
 
 **thinking:** `Optional<AnthropicThinkingConfig>` — Настройки extended thinking
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cacheControl:** `Optional<AnthropicCacheControl>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**provider:** `Optional<ProviderPreferences>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**models:** `Optional<List<String>>` — Запасные модели по порядку. Вместе с fallbacks не больше трёх
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fallbacks:** `Optional<List<AnthropicFallback>>` — Запасные модели в формате Anthropic. Вместе с models не больше трёх
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**plugins:** `Optional<Object>` — Плагины, например веб-поиск
     
 </dd>
 </dl>
@@ -3330,7 +3410,7 @@ client.responses().sendStream(
 <dl>
 <dd>
 
-**truncation:** `Optional<ResponsesTruncationConfig>` — Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
+**truncation:** `Optional<SendResponsesStreamRequestTruncation>` — Обрезка длинного контекста — "auto" или "disabled"
     
 </dd>
 </dl>
@@ -3741,7 +3821,7 @@ client.responses().sendStream(
 <dl>
 <dd>
 
-**truncation:** `Optional<ResponsesTruncationConfig>` — Стратегия усечения. api принимает и строку "auto"/"disabled", как в OpenAI SDK, и объект {type}
+**truncation:** `Optional<SendResponsesRequestTruncation>` — Обрезка длинного контекста — "auto" или "disabled"
     
 </dd>
 </dl>

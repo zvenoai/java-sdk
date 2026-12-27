@@ -8,11 +8,11 @@ import ai.zveno.core.Nullable;
 import ai.zveno.core.NullableNonemptyFilter;
 import ai.zveno.core.ObjectMappers;
 import ai.zveno.resources.responses.types.SendResponsesRequestStop;
+import ai.zveno.resources.responses.types.SendResponsesRequestTruncation;
 import ai.zveno.types.AnthropicCacheControl;
 import ai.zveno.types.ProviderPreferences;
 import ai.zveno.types.ResponsesReasoningConfig;
 import ai.zveno.types.ResponsesTextConfig;
-import ai.zveno.types.ResponsesTruncationConfig;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -66,7 +66,7 @@ public final class SendResponsesRequest {
 
   private final Optional<String> previousResponseId;
 
-  private final Optional<ResponsesTruncationConfig> truncation;
+  private final Optional<SendResponsesRequestTruncation> truncation;
 
   private final Optional<String> user;
 
@@ -126,7 +126,7 @@ public final class SendResponsesRequest {
       Optional<Object> toolChoice, Optional<ResponsesTextConfig> text,
       Optional<ResponsesReasoningConfig> reasoning, Optional<Map<String, String>> metadata,
       Optional<Boolean> store, Optional<List<String>> include, Optional<String> previousResponseId,
-      Optional<ResponsesTruncationConfig> truncation, Optional<String> user,
+      Optional<SendResponsesRequestTruncation> truncation, Optional<String> user,
       Optional<ProviderPreferences> provider, Optional<List<String>> models,
       Optional<String> verbosity, Optional<Object> plugins,
       Optional<AnthropicCacheControl> cacheControl, Optional<Boolean> parallelToolCalls,
@@ -303,10 +303,10 @@ public final class SendResponsesRequest {
   }
 
   /**
-   * @return Стратегия усечения. api принимает и строку &quot;auto&quot;/&quot;disabled&quot;, как в OpenAI SDK, и объект {type}
+   * @return Обрезка длинного контекста — &quot;auto&quot; или &quot;disabled&quot;
    */
   @JsonProperty("truncation")
-  public Optional<ResponsesTruncationConfig> getTruncation() {
+  public Optional<SendResponsesRequestTruncation> getTruncation() {
     return truncation;
   }
 
@@ -587,7 +587,7 @@ public final class SendResponsesRequest {
 
     private Optional<String> previousResponseId = Optional.empty();
 
-    private Optional<ResponsesTruncationConfig> truncation = Optional.empty();
+    private Optional<SendResponsesRequestTruncation> truncation = Optional.empty();
 
     private Optional<String> user = Optional.empty();
 
@@ -927,18 +927,18 @@ public final class SendResponsesRequest {
     }
 
     /**
-     * <p>Стратегия усечения. api принимает и строку &quot;auto&quot;/&quot;disabled&quot;, как в OpenAI SDK, и объект {type}</p>
+     * <p>Обрезка длинного контекста — &quot;auto&quot; или &quot;disabled&quot;</p>
      */
     @JsonSetter(
         value = "truncation",
         nulls = Nulls.SKIP
     )
-    public Builder truncation(Optional<ResponsesTruncationConfig> truncation) {
+    public Builder truncation(Optional<SendResponsesRequestTruncation> truncation) {
       this.truncation = truncation;
       return this;
     }
 
-    public Builder truncation(ResponsesTruncationConfig truncation) {
+    public Builder truncation(SendResponsesRequestTruncation truncation) {
       this.truncation = Optional.ofNullable(truncation);
       return this;
     }

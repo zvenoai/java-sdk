@@ -57,6 +57,16 @@ public final class AnthropicMessagesRequest {
 
   private final Optional<AnthropicThinkingConfig> thinking;
 
+  private final Optional<AnthropicCacheControl> cacheControl;
+
+  private final Optional<ProviderPreferences> provider;
+
+  private final Optional<List<String>> models;
+
+  private final Optional<List<AnthropicFallback>> fallbacks;
+
+  private final Optional<Object> plugins;
+
   private final Map<String, Object> additionalProperties;
 
   private AnthropicMessagesRequest(String model, List<AnthropicMessage> messages, int maxTokens,
@@ -64,7 +74,9 @@ public final class AnthropicMessagesRequest {
       Optional<Integer> topK, Optional<Boolean> stream, Optional<List<String>> stopSequences,
       Optional<List<AnthropicTool>> tools, Optional<AnthropicToolChoice> toolChoice,
       Optional<AnthropicRequestMetadata> metadata, Optional<AnthropicThinkingConfig> thinking,
-      Map<String, Object> additionalProperties) {
+      Optional<AnthropicCacheControl> cacheControl, Optional<ProviderPreferences> provider,
+      Optional<List<String>> models, Optional<List<AnthropicFallback>> fallbacks,
+      Optional<Object> plugins, Map<String, Object> additionalProperties) {
     this.model = model;
     this.messages = messages;
     this.maxTokens = maxTokens;
@@ -78,6 +90,11 @@ public final class AnthropicMessagesRequest {
     this.toolChoice = toolChoice;
     this.metadata = metadata;
     this.thinking = thinking;
+    this.cacheControl = cacheControl;
+    this.provider = provider;
+    this.models = models;
+    this.fallbacks = fallbacks;
+    this.plugins = plugins;
     this.additionalProperties = additionalProperties;
   }
 
@@ -185,6 +202,40 @@ public final class AnthropicMessagesRequest {
     return thinking;
   }
 
+  @JsonProperty("cache_control")
+  public Optional<AnthropicCacheControl> getCacheControl() {
+    return cacheControl;
+  }
+
+  @JsonProperty("provider")
+  public Optional<ProviderPreferences> getProvider() {
+    return provider;
+  }
+
+  /**
+   * @return Запасные модели по порядку. Вместе с fallbacks не больше трёх
+   */
+  @JsonProperty("models")
+  public Optional<List<String>> getModels() {
+    return models;
+  }
+
+  /**
+   * @return Запасные модели в формате Anthropic. Вместе с models не больше трёх
+   */
+  @JsonProperty("fallbacks")
+  public Optional<List<AnthropicFallback>> getFallbacks() {
+    return fallbacks;
+  }
+
+  /**
+   * @return Плагины, например веб-поиск
+   */
+  @JsonProperty("plugins")
+  public Optional<Object> getPlugins() {
+    return plugins;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -197,12 +248,12 @@ public final class AnthropicMessagesRequest {
   }
 
   private boolean equalTo(AnthropicMessagesRequest other) {
-    return model.equals(other.model) && messages.equals(other.messages) && maxTokens == other.maxTokens && system.equals(other.system) && temperature.equals(other.temperature) && topP.equals(other.topP) && topK.equals(other.topK) && stream.equals(other.stream) && stopSequences.equals(other.stopSequences) && tools.equals(other.tools) && toolChoice.equals(other.toolChoice) && metadata.equals(other.metadata) && thinking.equals(other.thinking);
+    return model.equals(other.model) && messages.equals(other.messages) && maxTokens == other.maxTokens && system.equals(other.system) && temperature.equals(other.temperature) && topP.equals(other.topP) && topK.equals(other.topK) && stream.equals(other.stream) && stopSequences.equals(other.stopSequences) && tools.equals(other.tools) && toolChoice.equals(other.toolChoice) && metadata.equals(other.metadata) && thinking.equals(other.thinking) && cacheControl.equals(other.cacheControl) && provider.equals(other.provider) && models.equals(other.models) && fallbacks.equals(other.fallbacks) && plugins.equals(other.plugins);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.model, this.messages, this.maxTokens, this.system, this.temperature, this.topP, this.topK, this.stream, this.stopSequences, this.tools, this.toolChoice, this.metadata, this.thinking);
+    return Objects.hash(this.model, this.messages, this.maxTokens, this.system, this.temperature, this.topP, this.topK, this.stream, this.stopSequences, this.tools, this.toolChoice, this.metadata, this.thinking, this.cacheControl, this.provider, this.models, this.fallbacks, this.plugins);
   }
 
   @java.lang.Override
@@ -315,6 +366,35 @@ public final class AnthropicMessagesRequest {
     _FinalStage thinking(Optional<AnthropicThinkingConfig> thinking);
 
     _FinalStage thinking(AnthropicThinkingConfig thinking);
+
+    _FinalStage cacheControl(Optional<AnthropicCacheControl> cacheControl);
+
+    _FinalStage cacheControl(AnthropicCacheControl cacheControl);
+
+    _FinalStage provider(Optional<ProviderPreferences> provider);
+
+    _FinalStage provider(ProviderPreferences provider);
+
+    /**
+     * <p>Запасные модели по порядку. Вместе с fallbacks не больше трёх</p>
+     */
+    _FinalStage models(Optional<List<String>> models);
+
+    _FinalStage models(List<String> models);
+
+    /**
+     * <p>Запасные модели в формате Anthropic. Вместе с models не больше трёх</p>
+     */
+    _FinalStage fallbacks(Optional<List<AnthropicFallback>> fallbacks);
+
+    _FinalStage fallbacks(List<AnthropicFallback> fallbacks);
+
+    /**
+     * <p>Плагины, например веб-поиск</p>
+     */
+    _FinalStage plugins(Optional<Object> plugins);
+
+    _FinalStage plugins(Object plugins);
   }
 
   @JsonIgnoreProperties(
@@ -324,6 +404,16 @@ public final class AnthropicMessagesRequest {
     private String model;
 
     private int maxTokens;
+
+    private Optional<Object> plugins = Optional.empty();
+
+    private Optional<List<AnthropicFallback>> fallbacks = Optional.empty();
+
+    private Optional<List<String>> models = Optional.empty();
+
+    private Optional<ProviderPreferences> provider = Optional.empty();
+
+    private Optional<AnthropicCacheControl> cacheControl = Optional.empty();
 
     private Optional<AnthropicThinkingConfig> thinking = Optional.empty();
 
@@ -367,6 +457,11 @@ public final class AnthropicMessagesRequest {
       toolChoice(other.getToolChoice());
       metadata(other.getMetadata());
       thinking(other.getThinking());
+      cacheControl(other.getCacheControl());
+      provider(other.getProvider());
+      models(other.getModels());
+      fallbacks(other.getFallbacks());
+      plugins(other.getPlugins());
       return this;
     }
 
@@ -389,6 +484,107 @@ public final class AnthropicMessagesRequest {
     @JsonSetter("max_tokens")
     public _FinalStage maxTokens(int maxTokens) {
       this.maxTokens = maxTokens;
+      return this;
+    }
+
+    /**
+     * <p>Плагины, например веб-поиск</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage plugins(Object plugins) {
+      this.plugins = Optional.ofNullable(plugins);
+      return this;
+    }
+
+    /**
+     * <p>Плагины, например веб-поиск</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "plugins",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage plugins(Optional<Object> plugins) {
+      this.plugins = plugins;
+      return this;
+    }
+
+    /**
+     * <p>Запасные модели в формате Anthropic. Вместе с models не больше трёх</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage fallbacks(List<AnthropicFallback> fallbacks) {
+      this.fallbacks = Optional.ofNullable(fallbacks);
+      return this;
+    }
+
+    /**
+     * <p>Запасные модели в формате Anthropic. Вместе с models не больше трёх</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "fallbacks",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage fallbacks(Optional<List<AnthropicFallback>> fallbacks) {
+      this.fallbacks = fallbacks;
+      return this;
+    }
+
+    /**
+     * <p>Запасные модели по порядку. Вместе с fallbacks не больше трёх</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage models(List<String> models) {
+      this.models = Optional.ofNullable(models);
+      return this;
+    }
+
+    /**
+     * <p>Запасные модели по порядку. Вместе с fallbacks не больше трёх</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "models",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage models(Optional<List<String>> models) {
+      this.models = models;
+      return this;
+    }
+
+    @java.lang.Override
+    public _FinalStage provider(ProviderPreferences provider) {
+      this.provider = Optional.ofNullable(provider);
+      return this;
+    }
+
+    @java.lang.Override
+    @JsonSetter(
+        value = "provider",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage provider(Optional<ProviderPreferences> provider) {
+      this.provider = provider;
+      return this;
+    }
+
+    @java.lang.Override
+    public _FinalStage cacheControl(AnthropicCacheControl cacheControl) {
+      this.cacheControl = Optional.ofNullable(cacheControl);
+      return this;
+    }
+
+    @java.lang.Override
+    @JsonSetter(
+        value = "cache_control",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage cacheControl(Optional<AnthropicCacheControl> cacheControl) {
+      this.cacheControl = cacheControl;
       return this;
     }
 
@@ -662,12 +858,12 @@ public final class AnthropicMessagesRequest {
 
     @java.lang.Override
     public AnthropicMessagesRequest build() {
-      return new AnthropicMessagesRequest(model, messages, maxTokens, system, temperature, topP, topK, stream, stopSequences, tools, toolChoice, metadata, thinking, additionalProperties);
+      return new AnthropicMessagesRequest(model, messages, maxTokens, system, temperature, topP, topK, stream, stopSequences, tools, toolChoice, metadata, thinking, cacheControl, provider, models, fallbacks, plugins, additionalProperties);
     }
 
     @JsonAnySetter
     private void putAdditionalPropertyFromJson(String key, Object value) {
-      if (key.equalsIgnoreCase("model") || key.equalsIgnoreCase("messages") || key.equalsIgnoreCase("max_tokens") || key.equalsIgnoreCase("system") || key.equalsIgnoreCase("temperature") || key.equalsIgnoreCase("top_p") || key.equalsIgnoreCase("top_k") || key.equalsIgnoreCase("stream") || key.equalsIgnoreCase("stop_sequences") || key.equalsIgnoreCase("tools") || key.equalsIgnoreCase("tool_choice") || key.equalsIgnoreCase("metadata") || key.equalsIgnoreCase("thinking")) {
+      if (key.equalsIgnoreCase("model") || key.equalsIgnoreCase("messages") || key.equalsIgnoreCase("max_tokens") || key.equalsIgnoreCase("system") || key.equalsIgnoreCase("temperature") || key.equalsIgnoreCase("top_p") || key.equalsIgnoreCase("top_k") || key.equalsIgnoreCase("stream") || key.equalsIgnoreCase("stop_sequences") || key.equalsIgnoreCase("tools") || key.equalsIgnoreCase("tool_choice") || key.equalsIgnoreCase("metadata") || key.equalsIgnoreCase("thinking") || key.equalsIgnoreCase("cache_control") || key.equalsIgnoreCase("provider") || key.equalsIgnoreCase("models") || key.equalsIgnoreCase("fallbacks") || key.equalsIgnoreCase("plugins")) {
         return;
       }
       this.additionalProperties.put(key, value);

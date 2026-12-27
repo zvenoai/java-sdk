@@ -47,13 +47,15 @@ public final class ResponsesOutputItem {
 
   private final Optional<String> result;
 
+  private final Optional<String> encryptedContent;
+
   private final Map<String, Object> additionalProperties;
 
   private ResponsesOutputItem(String type, Optional<String> id, Optional<String> status,
       Optional<String> role, Optional<List<ResponsesContentPart>> content, Optional<String> callId,
       Optional<String> name, Optional<String> arguments,
       Optional<List<ResponsesContentPart>> summary, Optional<String> result,
-      Map<String, Object> additionalProperties) {
+      Optional<String> encryptedContent, Map<String, Object> additionalProperties) {
     this.type = type;
     this.id = id;
     this.status = status;
@@ -64,6 +66,7 @@ public final class ResponsesOutputItem {
     this.arguments = arguments;
     this.summary = summary;
     this.result = result;
+    this.encryptedContent = encryptedContent;
     this.additionalProperties = additionalProperties;
   }
 
@@ -147,6 +150,14 @@ public final class ResponsesOutputItem {
     return result;
   }
 
+  /**
+   * @return Зашифрованные рассуждения (для reasoning, при include [&quot;reasoning.encrypted_content&quot;])
+   */
+  @JsonProperty("encrypted_content")
+  public Optional<String> getEncryptedContent() {
+    return encryptedContent;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -159,12 +170,12 @@ public final class ResponsesOutputItem {
   }
 
   private boolean equalTo(ResponsesOutputItem other) {
-    return type.equals(other.type) && id.equals(other.id) && status.equals(other.status) && role.equals(other.role) && content.equals(other.content) && callId.equals(other.callId) && name.equals(other.name) && arguments.equals(other.arguments) && summary.equals(other.summary) && result.equals(other.result);
+    return type.equals(other.type) && id.equals(other.id) && status.equals(other.status) && role.equals(other.role) && content.equals(other.content) && callId.equals(other.callId) && name.equals(other.name) && arguments.equals(other.arguments) && summary.equals(other.summary) && result.equals(other.result) && encryptedContent.equals(other.encryptedContent);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.type, this.id, this.status, this.role, this.content, this.callId, this.name, this.arguments, this.summary, this.result);
+    return Objects.hash(this.type, this.id, this.status, this.role, this.content, this.callId, this.name, this.arguments, this.summary, this.result, this.encryptedContent);
   }
 
   @java.lang.Override
@@ -254,6 +265,13 @@ public final class ResponsesOutputItem {
     _FinalStage result(Optional<String> result);
 
     _FinalStage result(String result);
+
+    /**
+     * <p>Зашифрованные рассуждения (для reasoning, при include [&quot;reasoning.encrypted_content&quot;])</p>
+     */
+    _FinalStage encryptedContent(Optional<String> encryptedContent);
+
+    _FinalStage encryptedContent(String encryptedContent);
   }
 
   @JsonIgnoreProperties(
@@ -261,6 +279,8 @@ public final class ResponsesOutputItem {
   )
   public static final class Builder implements TypeStage, _FinalStage {
     private String type;
+
+    private Optional<String> encryptedContent = Optional.empty();
 
     private Optional<String> result = Optional.empty();
 
@@ -297,6 +317,7 @@ public final class ResponsesOutputItem {
       arguments(other.getArguments());
       summary(other.getSummary());
       result(other.getResult());
+      encryptedContent(other.getEncryptedContent());
       return this;
     }
 
@@ -308,6 +329,29 @@ public final class ResponsesOutputItem {
     @JsonSetter("type")
     public _FinalStage type(@NotNull String type) {
       this.type = Objects.requireNonNull(type, "type must not be null");
+      return this;
+    }
+
+    /**
+     * <p>Зашифрованные рассуждения (для reasoning, при include [&quot;reasoning.encrypted_content&quot;])</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage encryptedContent(String encryptedContent) {
+      this.encryptedContent = Optional.ofNullable(encryptedContent);
+      return this;
+    }
+
+    /**
+     * <p>Зашифрованные рассуждения (для reasoning, при include [&quot;reasoning.encrypted_content&quot;])</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "encrypted_content",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage encryptedContent(Optional<String> encryptedContent) {
+      this.encryptedContent = encryptedContent;
       return this;
     }
 
@@ -520,12 +564,12 @@ public final class ResponsesOutputItem {
 
     @java.lang.Override
     public ResponsesOutputItem build() {
-      return new ResponsesOutputItem(type, id, status, role, content, callId, name, arguments, summary, result, additionalProperties);
+      return new ResponsesOutputItem(type, id, status, role, content, callId, name, arguments, summary, result, encryptedContent, additionalProperties);
     }
 
     @JsonAnySetter
     private void putAdditionalPropertyFromJson(String key, Object value) {
-      if (key.equalsIgnoreCase("type") || key.equalsIgnoreCase("id") || key.equalsIgnoreCase("status") || key.equalsIgnoreCase("role") || key.equalsIgnoreCase("content") || key.equalsIgnoreCase("call_id") || key.equalsIgnoreCase("name") || key.equalsIgnoreCase("arguments") || key.equalsIgnoreCase("summary") || key.equalsIgnoreCase("result")) {
+      if (key.equalsIgnoreCase("type") || key.equalsIgnoreCase("id") || key.equalsIgnoreCase("status") || key.equalsIgnoreCase("role") || key.equalsIgnoreCase("content") || key.equalsIgnoreCase("call_id") || key.equalsIgnoreCase("name") || key.equalsIgnoreCase("arguments") || key.equalsIgnoreCase("summary") || key.equalsIgnoreCase("result") || key.equalsIgnoreCase("encrypted_content")) {
         return;
       }
       this.additionalProperties.put(key, value);

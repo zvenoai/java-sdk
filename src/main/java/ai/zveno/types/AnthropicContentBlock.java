@@ -17,6 +17,7 @@ import java.lang.Boolean;
 import java.lang.Object;
 import java.lang.String;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -51,13 +52,21 @@ public final class AnthropicContentBlock {
 
   private final Optional<String> data;
 
+  private final Optional<String> signature;
+
+  private final Optional<List<Object>> citations;
+
+  private final Optional<String> title;
+
   private final Map<String, Object> additionalProperties;
 
   private AnthropicContentBlock(String type, Optional<String> text,
       Optional<AnthropicImageSource> source, Optional<String> id, Optional<String> name,
       Optional<Object> input, Optional<String> toolUseId, Optional<Object> content,
       Optional<Boolean> isError, Optional<AnthropicCacheControl> cacheControl,
-      Optional<String> thinking, Optional<String> data, Map<String, Object> additionalProperties) {
+      Optional<String> thinking, Optional<String> data, Optional<String> signature,
+      Optional<List<Object>> citations, Optional<String> title,
+      Map<String, Object> additionalProperties) {
     this.type = type;
     this.text = text;
     this.source = source;
@@ -70,6 +79,9 @@ public final class AnthropicContentBlock {
     this.cacheControl = cacheControl;
     this.thinking = thinking;
     this.data = data;
+    this.signature = signature;
+    this.citations = citations;
+    this.title = title;
     this.additionalProperties = additionalProperties;
   }
 
@@ -169,6 +181,30 @@ public final class AnthropicContentBlock {
     return data;
   }
 
+  /**
+   * @return Подпись блока thinking. Верните её без изменений, когда продолжаете диалог с инструментами
+   */
+  @JsonProperty("signature")
+  public Optional<String> getSignature() {
+    return signature;
+  }
+
+  /**
+   * @return Цитаты (для type=&quot;text&quot;)
+   */
+  @JsonProperty("citations")
+  public Optional<List<Object>> getCitations() {
+    return citations;
+  }
+
+  /**
+   * @return Название документа (для type=&quot;document&quot;)
+   */
+  @JsonProperty("title")
+  public Optional<String> getTitle() {
+    return title;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -181,12 +217,12 @@ public final class AnthropicContentBlock {
   }
 
   private boolean equalTo(AnthropicContentBlock other) {
-    return type.equals(other.type) && text.equals(other.text) && source.equals(other.source) && id.equals(other.id) && name.equals(other.name) && input.equals(other.input) && toolUseId.equals(other.toolUseId) && content.equals(other.content) && isError.equals(other.isError) && cacheControl.equals(other.cacheControl) && thinking.equals(other.thinking) && data.equals(other.data);
+    return type.equals(other.type) && text.equals(other.text) && source.equals(other.source) && id.equals(other.id) && name.equals(other.name) && input.equals(other.input) && toolUseId.equals(other.toolUseId) && content.equals(other.content) && isError.equals(other.isError) && cacheControl.equals(other.cacheControl) && thinking.equals(other.thinking) && data.equals(other.data) && signature.equals(other.signature) && citations.equals(other.citations) && title.equals(other.title);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.type, this.text, this.source, this.id, this.name, this.input, this.toolUseId, this.content, this.isError, this.cacheControl, this.thinking, this.data);
+    return Objects.hash(this.type, this.text, this.source, this.id, this.name, this.input, this.toolUseId, this.content, this.isError, this.cacheControl, this.thinking, this.data, this.signature, this.citations, this.title);
   }
 
   @java.lang.Override
@@ -290,6 +326,27 @@ public final class AnthropicContentBlock {
     _FinalStage data(Optional<String> data);
 
     _FinalStage data(String data);
+
+    /**
+     * <p>Подпись блока thinking. Верните её без изменений, когда продолжаете диалог с инструментами</p>
+     */
+    _FinalStage signature(Optional<String> signature);
+
+    _FinalStage signature(String signature);
+
+    /**
+     * <p>Цитаты (для type=&quot;text&quot;)</p>
+     */
+    _FinalStage citations(Optional<List<Object>> citations);
+
+    _FinalStage citations(List<Object> citations);
+
+    /**
+     * <p>Название документа (для type=&quot;document&quot;)</p>
+     */
+    _FinalStage title(Optional<String> title);
+
+    _FinalStage title(String title);
   }
 
   @JsonIgnoreProperties(
@@ -297,6 +354,12 @@ public final class AnthropicContentBlock {
   )
   public static final class Builder implements TypeStage, _FinalStage {
     private String type;
+
+    private Optional<String> title = Optional.empty();
+
+    private Optional<List<Object>> citations = Optional.empty();
+
+    private Optional<String> signature = Optional.empty();
 
     private Optional<String> data = Optional.empty();
 
@@ -339,6 +402,9 @@ public final class AnthropicContentBlock {
       cacheControl(other.getCacheControl());
       thinking(other.getThinking());
       data(other.getData());
+      signature(other.getSignature());
+      citations(other.getCitations());
+      title(other.getTitle());
       return this;
     }
 
@@ -350,6 +416,75 @@ public final class AnthropicContentBlock {
     @JsonSetter("type")
     public _FinalStage type(@NotNull String type) {
       this.type = Objects.requireNonNull(type, "type must not be null");
+      return this;
+    }
+
+    /**
+     * <p>Название документа (для type=&quot;document&quot;)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage title(String title) {
+      this.title = Optional.ofNullable(title);
+      return this;
+    }
+
+    /**
+     * <p>Название документа (для type=&quot;document&quot;)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "title",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage title(Optional<String> title) {
+      this.title = title;
+      return this;
+    }
+
+    /**
+     * <p>Цитаты (для type=&quot;text&quot;)</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage citations(List<Object> citations) {
+      this.citations = Optional.ofNullable(citations);
+      return this;
+    }
+
+    /**
+     * <p>Цитаты (для type=&quot;text&quot;)</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "citations",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage citations(Optional<List<Object>> citations) {
+      this.citations = citations;
+      return this;
+    }
+
+    /**
+     * <p>Подпись блока thinking. Верните её без изменений, когда продолжаете диалог с инструментами</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage signature(String signature) {
+      this.signature = Optional.ofNullable(signature);
+      return this;
+    }
+
+    /**
+     * <p>Подпись блока thinking. Верните её без изменений, когда продолжаете диалог с инструментами</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "signature",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage signature(Optional<String> signature) {
+      this.signature = signature;
       return this;
     }
 
@@ -608,12 +743,12 @@ public final class AnthropicContentBlock {
 
     @java.lang.Override
     public AnthropicContentBlock build() {
-      return new AnthropicContentBlock(type, text, source, id, name, input, toolUseId, content, isError, cacheControl, thinking, data, additionalProperties);
+      return new AnthropicContentBlock(type, text, source, id, name, input, toolUseId, content, isError, cacheControl, thinking, data, signature, citations, title, additionalProperties);
     }
 
     @JsonAnySetter
     private void putAdditionalPropertyFromJson(String key, Object value) {
-      if (key.equalsIgnoreCase("type") || key.equalsIgnoreCase("text") || key.equalsIgnoreCase("source") || key.equalsIgnoreCase("id") || key.equalsIgnoreCase("name") || key.equalsIgnoreCase("input") || key.equalsIgnoreCase("tool_use_id") || key.equalsIgnoreCase("content") || key.equalsIgnoreCase("is_error") || key.equalsIgnoreCase("cache_control") || key.equalsIgnoreCase("thinking") || key.equalsIgnoreCase("data")) {
+      if (key.equalsIgnoreCase("type") || key.equalsIgnoreCase("text") || key.equalsIgnoreCase("source") || key.equalsIgnoreCase("id") || key.equalsIgnoreCase("name") || key.equalsIgnoreCase("input") || key.equalsIgnoreCase("tool_use_id") || key.equalsIgnoreCase("content") || key.equalsIgnoreCase("is_error") || key.equalsIgnoreCase("cache_control") || key.equalsIgnoreCase("thinking") || key.equalsIgnoreCase("data") || key.equalsIgnoreCase("signature") || key.equalsIgnoreCase("citations") || key.equalsIgnoreCase("title")) {
         return;
       }
       this.additionalProperties.put(key, value);
