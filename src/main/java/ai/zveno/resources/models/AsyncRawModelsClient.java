@@ -4,13 +4,13 @@
 
 package ai.zveno.resources.models;
 
+import ai.zveno.core.ApiErrors;
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.ObjectMappers;
 import ai.zveno.core.PathSegments;
 import ai.zveno.core.QueryStringMapper;
 import ai.zveno.core.RequestOptions;
 import ai.zveno.core.RetryInterceptor;
-import ai.zveno.core.ZvenoAIApiException;
 import ai.zveno.core.ZvenoAIException;
 import ai.zveno.core.ZvenoAIHttpResponse;
 import ai.zveno.resources.models.requests.ListModelsRequest;
@@ -165,7 +165,7 @@ public class AsyncRawModelsClient {
               return;
             }
             Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-            future.completeExceptionally(new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response));
+            future.completeExceptionally(ApiErrors.forStatus(errorBody, response));
             return;
           }
           catch (JsonProcessingException e) {
@@ -266,7 +266,7 @@ public class AsyncRawModelsClient {
                 return;
               }
               Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-              future.completeExceptionally(new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response));
+              future.completeExceptionally(ApiErrors.forStatus(errorBody, response));
               return;
             }
             catch (JsonProcessingException e) {

@@ -22,6 +22,7 @@
 - Embeddings requested with `encoding_format: base64` are decoded to numbers; the response used to fail to parse.
 - Streaming methods return `Stream`, which is closeable: open it in `try` so that leaving the loop early closes the connection.
 - Responses stream events: `response` is always a `ResponsesResponse`. Before, events without text in the response, such as `response.created` and `response.completed` after a tool call, were dropped together with `usage`. `getOutputText()` returns `Optional`: the API omits the field when there is no text. A malformed stream event is reported without its content.
+- The error class follows the HTTP status in every method, also when a proxy answers with an HTML page. Before, a wrong key in the credits, key or models methods and an HTML 502 were a bare `ZvenoAIApiException`.
 
 ## 0.1.0
 

@@ -4,6 +4,7 @@
 
 package ai.zveno.resources.messages;
 
+import ai.zveno.core.ApiErrors;
 import ai.zveno.core.BodyProperties;
 import ai.zveno.core.ClientOptions;
 import ai.zveno.core.IdempotencyUtils;
@@ -13,7 +14,6 @@ import ai.zveno.core.RequestOptions;
 import ai.zveno.core.ResponseBodyReader;
 import ai.zveno.core.RetryInterceptor;
 import ai.zveno.core.Stream;
-import ai.zveno.core.ZvenoAIApiException;
 import ai.zveno.core.ZvenoAIException;
 import ai.zveno.core.ZvenoAIHttpResponse;
 import ai.zveno.errors.BadRequestError;
@@ -148,7 +148,7 @@ public class RawMessagesClient {
           // unable to map error response, throwing generic error
         }
         Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-        throw new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+        throw ApiErrors.forStatus(errorBody, response);
       }
       catch (JsonProcessingException e) {
         throw new ZvenoAIException("Failed to deserialize response: " + e.getMessage(), e);
@@ -260,7 +260,7 @@ public class RawMessagesClient {
             // unable to map error response, throwing generic error
           }
           Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
-          throw new ZvenoAIApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+          throw ApiErrors.forStatus(errorBody, response);
         }
         catch (JsonProcessingException e) {
           throw new ZvenoAIException("Failed to deserialize response: " + e.getMessage(), e);
