@@ -61,10 +61,15 @@ public class RawResponsesClient {
    * <li>Function calling / tool use</li>
    * <li>Structured output (JSON schema)</li>
    * <li>Reasoning (extended thinking)</li>
-   * <li>Multi-turn conversations (<code>previous_response_id</code>)</li>
    * <li>Мульти-модельный fallback (<code>models: [...]</code>)</li>
    * <li>Настройки выбора провайдера (<code>provider</code>)</li>
    * </ul>
+   * <p>Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в <code>input</code>.
+   * 400 до списания: <code>previous_response_id</code> (непустой), элементы <code>item_reference</code>, <code>store: true</code>,
+   * <code>background: true</code>, <code>conversation</code>, <code>stream_options</code>, <code>prompt</code>.</p>
+   * <p>Инструменты: <code>function</code>, <code>custom</code>, <code>namespace</code> (только с функциями внутри) и <code>web_search</code>.
+   * Другие типы, в том числе внутри <code>namespace</code> и в <code>tool_choice</code>, дают 400 до списания.
+   * В массивах <code>file_ids</code> допускаются только свои файлы (<code>file_…</code>), чужой или неизвестный id — 404.</p>
    * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
    * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
    */
@@ -84,10 +89,15 @@ public class RawResponsesClient {
    * <li>Function calling / tool use</li>
    * <li>Structured output (JSON schema)</li>
    * <li>Reasoning (extended thinking)</li>
-   * <li>Multi-turn conversations (<code>previous_response_id</code>)</li>
    * <li>Мульти-модельный fallback (<code>models: [...]</code>)</li>
    * <li>Настройки выбора провайдера (<code>provider</code>)</li>
    * </ul>
+   * <p>Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в <code>input</code>.
+   * 400 до списания: <code>previous_response_id</code> (непустой), элементы <code>item_reference</code>, <code>store: true</code>,
+   * <code>background: true</code>, <code>conversation</code>, <code>stream_options</code>, <code>prompt</code>.</p>
+   * <p>Инструменты: <code>function</code>, <code>custom</code>, <code>namespace</code> (только с функциями внутри) и <code>web_search</code>.
+   * Другие типы, в том числе внутри <code>namespace</code> и в <code>tool_choice</code>, дают 400 до списания.
+   * В массивах <code>file_ids</code> допускаются только свои файлы (<code>file_…</code>), чужой или неизвестный id — 404.</p>
    * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
    * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
    */
@@ -166,10 +176,15 @@ public class RawResponsesClient {
      * <li>Function calling / tool use</li>
      * <li>Structured output (JSON schema)</li>
      * <li>Reasoning (extended thinking)</li>
-     * <li>Multi-turn conversations (<code>previous_response_id</code>)</li>
      * <li>Мульти-модельный fallback (<code>models: [...]</code>)</li>
      * <li>Настройки выбора провайдера (<code>provider</code>)</li>
      * </ul>
+     * <p>Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в <code>input</code>.
+     * 400 до списания: <code>previous_response_id</code> (непустой), элементы <code>item_reference</code>, <code>store: true</code>,
+     * <code>background: true</code>, <code>conversation</code>, <code>stream_options</code>, <code>prompt</code>.</p>
+     * <p>Инструменты: <code>function</code>, <code>custom</code>, <code>namespace</code> (только с функциями внутри) и <code>web_search</code>.
+     * Другие типы, в том числе внутри <code>namespace</code> и в <code>tool_choice</code>, дают 400 до списания.
+     * В массивах <code>file_ids</code> допускаются только свои файлы (<code>file_…</code>), чужой или неизвестный id — 404.</p>
      * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
      * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
      */
@@ -188,10 +203,15 @@ public class RawResponsesClient {
      * <li>Function calling / tool use</li>
      * <li>Structured output (JSON schema)</li>
      * <li>Reasoning (extended thinking)</li>
-     * <li>Multi-turn conversations (<code>previous_response_id</code>)</li>
      * <li>Мульти-модельный fallback (<code>models: [...]</code>)</li>
      * <li>Настройки выбора провайдера (<code>provider</code>)</li>
      * </ul>
+     * <p>Запросы без состояния: ответы и диалоги не хранятся. Многоходовой диалог передаётся целиком в <code>input</code>.
+     * 400 до списания: <code>previous_response_id</code> (непустой), элементы <code>item_reference</code>, <code>store: true</code>,
+     * <code>background: true</code>, <code>conversation</code>, <code>stream_options</code>, <code>prompt</code>.</p>
+     * <p>Инструменты: <code>function</code>, <code>custom</code>, <code>namespace</code> (только с функциями внутри) и <code>web_search</code>.
+     * Другие типы, в том числе внутри <code>namespace</code> и в <code>tool_choice</code>, дают 400 до списания.
+     * В массивах <code>file_ids</code> допускаются только свои файлы (<code>file_…</code>), чужой или неизвестный id — 404.</p>
      * <p>Модель указывается в формате <code>vendor/model</code> (например, <code>openai/gpt-4o</code>, <code>anthropic/claude-sonnet-4-20250514</code>).</p>
      * <p>Аутентификация: <code>Authorization: Bearer &lt;api-key&gt;</code>.</p>
      */

@@ -5,6 +5,7 @@
 package ai.zveno.resources.files.requests;
 
 import ai.zveno.core.ObjectMappers;
+import ai.zveno.resources.files.types.UploadFilesRequestExpiresAfterAnchor;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -14,6 +15,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import java.lang.Long;
 import java.lang.Object;
 import java.lang.String;
 import java.util.HashMap;
@@ -30,12 +32,19 @@ public final class RoutesFileUploadMultipart {
 
   private final Optional<String> purpose;
 
+  private final Optional<UploadFilesRequestExpiresAfterAnchor> expiresAfterAnchor;
+
+  private final Optional<Long> expiresAfterSeconds;
+
   private final Map<String, Object> additionalProperties;
 
   private RoutesFileUploadMultipart(Optional<String> anthropicVersion, Optional<String> purpose,
-      Map<String, Object> additionalProperties) {
+      Optional<UploadFilesRequestExpiresAfterAnchor> expiresAfterAnchor,
+      Optional<Long> expiresAfterSeconds, Map<String, Object> additionalProperties) {
     this.anthropicVersion = anthropicVersion;
     this.purpose = purpose;
+    this.expiresAfterAnchor = expiresAfterAnchor;
+    this.expiresAfterSeconds = expiresAfterSeconds;
     this.additionalProperties = additionalProperties;
   }
 
@@ -52,6 +61,22 @@ public final class RoutesFileUploadMultipart {
     return purpose;
   }
 
+  /**
+   * @return Точка отсчёта срока хранения: только <code>created_at</code>. Передаётся вместе с <code>expires_after[seconds]</code>
+   */
+  @JsonProperty("expires_after[anchor]")
+  public Optional<UploadFilesRequestExpiresAfterAnchor> getExpiresAfterAnchor() {
+    return expiresAfterAnchor;
+  }
+
+  /**
+   * @return Срок хранения в секундах от загрузки: от 3600 (1 час) до 2592000 (30 дней)
+   */
+  @JsonProperty("expires_after[seconds]")
+  public Optional<Long> getExpiresAfterSeconds() {
+    return expiresAfterSeconds;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -64,12 +89,12 @@ public final class RoutesFileUploadMultipart {
   }
 
   private boolean equalTo(RoutesFileUploadMultipart other) {
-    return anthropicVersion.equals(other.anthropicVersion) && purpose.equals(other.purpose);
+    return anthropicVersion.equals(other.anthropicVersion) && purpose.equals(other.purpose) && expiresAfterAnchor.equals(other.expiresAfterAnchor) && expiresAfterSeconds.equals(other.expiresAfterSeconds);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.anthropicVersion, this.purpose);
+    return Objects.hash(this.anthropicVersion, this.purpose, this.expiresAfterAnchor, this.expiresAfterSeconds);
   }
 
   @java.lang.Override
@@ -89,6 +114,10 @@ public final class RoutesFileUploadMultipart {
 
     private Optional<String> purpose = Optional.empty();
 
+    private Optional<UploadFilesRequestExpiresAfterAnchor> expiresAfterAnchor = Optional.empty();
+
+    private Optional<Long> expiresAfterSeconds = Optional.empty();
+
     private Map<String, Object> additionalProperties = new HashMap<>();
 
     private Builder() {
@@ -97,6 +126,8 @@ public final class RoutesFileUploadMultipart {
     public Builder from(RoutesFileUploadMultipart other) {
       anthropicVersion(other.getAnthropicVersion());
       purpose(other.getPurpose());
+      expiresAfterAnchor(other.getExpiresAfterAnchor());
+      expiresAfterSeconds(other.getExpiresAfterSeconds());
       return this;
     }
 
@@ -127,13 +158,48 @@ public final class RoutesFileUploadMultipart {
       return this;
     }
 
+    /**
+     * <p>Точка отсчёта срока хранения: только <code>created_at</code>. Передаётся вместе с <code>expires_after[seconds]</code></p>
+     */
+    @JsonSetter(
+        value = "expires_after[anchor]",
+        nulls = Nulls.SKIP
+    )
+    public Builder expiresAfterAnchor(
+        Optional<UploadFilesRequestExpiresAfterAnchor> expiresAfterAnchor) {
+      this.expiresAfterAnchor = expiresAfterAnchor;
+      return this;
+    }
+
+    public Builder expiresAfterAnchor(UploadFilesRequestExpiresAfterAnchor expiresAfterAnchor) {
+      this.expiresAfterAnchor = Optional.ofNullable(expiresAfterAnchor);
+      return this;
+    }
+
+    /**
+     * <p>Срок хранения в секундах от загрузки: от 3600 (1 час) до 2592000 (30 дней)</p>
+     */
+    @JsonSetter(
+        value = "expires_after[seconds]",
+        nulls = Nulls.SKIP
+    )
+    public Builder expiresAfterSeconds(Optional<Long> expiresAfterSeconds) {
+      this.expiresAfterSeconds = expiresAfterSeconds;
+      return this;
+    }
+
+    public Builder expiresAfterSeconds(Long expiresAfterSeconds) {
+      this.expiresAfterSeconds = Optional.ofNullable(expiresAfterSeconds);
+      return this;
+    }
+
     public RoutesFileUploadMultipart build() {
-      return new RoutesFileUploadMultipart(anthropicVersion, purpose, additionalProperties);
+      return new RoutesFileUploadMultipart(anthropicVersion, purpose, expiresAfterAnchor, expiresAfterSeconds, additionalProperties);
     }
 
     @JsonAnySetter
     private void putAdditionalPropertyFromJson(String key, Object value) {
-      if (key.equalsIgnoreCase("purpose")) {
+      if (key.equalsIgnoreCase("purpose") || key.equalsIgnoreCase("expires_after[anchor]") || key.equalsIgnoreCase("expires_after[seconds]")) {
         return;
       }
       this.additionalProperties.put(key, value);

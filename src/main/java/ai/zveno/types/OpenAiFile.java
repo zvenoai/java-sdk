@@ -4,19 +4,25 @@
 
 package ai.zveno.types;
 
+import ai.zveno.core.Nullable;
+import ai.zveno.core.NullableNonemptyFilter;
 import ai.zveno.core.ObjectMappers;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import java.lang.Long;
 import java.lang.Object;
 import java.lang.String;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -38,10 +44,12 @@ public final class OpenAiFile {
 
   private final OpenAiFileStatus status;
 
+  private final Optional<Long> expiresAt;
+
   private final Map<String, Object> additionalProperties;
 
   private OpenAiFile(String id, OpenAiFileObject object, long bytes, long createdAt,
-      String filename, OpenAiFilePurpose purpose, OpenAiFileStatus status,
+      String filename, OpenAiFilePurpose purpose, OpenAiFileStatus status, Optional<Long> expiresAt,
       Map<String, Object> additionalProperties) {
     this.id = id;
     this.object = object;
@@ -50,6 +58,7 @@ public final class OpenAiFile {
     this.filename = filename;
     this.purpose = purpose;
     this.status = status;
+    this.expiresAt = expiresAt;
     this.additionalProperties = additionalProperties;
   }
 
@@ -109,6 +118,26 @@ public final class OpenAiFile {
     return status;
   }
 
+  /**
+   * @return Когда файл будет удалён, Unix-секунды; <code>null</code> без <code>expires_after</code>
+   */
+  @JsonIgnore
+  public Optional<Long> getExpiresAt() {
+    if (expiresAt == null) {
+      return Optional.empty();
+    }
+    return expiresAt;
+  }
+
+  @JsonInclude(
+      value = JsonInclude.Include.CUSTOM,
+      valueFilter = NullableNonemptyFilter.class
+  )
+  @JsonProperty("expires_at")
+  private Optional<Long> _getExpiresAt() {
+    return expiresAt;
+  }
+
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
@@ -121,12 +150,12 @@ public final class OpenAiFile {
   }
 
   private boolean equalTo(OpenAiFile other) {
-    return id.equals(other.id) && object.equals(other.object) && bytes == other.bytes && createdAt == other.createdAt && filename.equals(other.filename) && purpose.equals(other.purpose) && status.equals(other.status);
+    return id.equals(other.id) && object.equals(other.object) && bytes == other.bytes && createdAt == other.createdAt && filename.equals(other.filename) && purpose.equals(other.purpose) && status.equals(other.status) && expiresAt.equals(other.expiresAt);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.id, this.object, this.bytes, this.createdAt, this.filename, this.purpose, this.status);
+    return Objects.hash(this.id, this.object, this.bytes, this.createdAt, this.filename, this.purpose, this.status, this.expiresAt);
   }
 
   @java.lang.Override
@@ -195,6 +224,15 @@ public final class OpenAiFile {
     _FinalStage additionalProperty(String key, Object value);
 
     _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+    /**
+     * <p>Когда файл будет удалён, Unix-секунды; <code>null</code> без <code>expires_after</code></p>
+     */
+    _FinalStage expiresAt(Optional<Long> expiresAt);
+
+    _FinalStage expiresAt(Long expiresAt);
+
+    _FinalStage expiresAt(Nullable<Long> expiresAt);
   }
 
   @JsonIgnoreProperties(
@@ -215,6 +253,8 @@ public final class OpenAiFile {
 
     private OpenAiFileStatus status;
 
+    private Optional<Long> expiresAt = Optional.empty();
+
     private Map<String, Object> additionalProperties = new HashMap<>();
 
     private Builder() {
@@ -229,6 +269,7 @@ public final class OpenAiFile {
       filename(other.getFilename());
       purpose(other.getPurpose());
       status(other.getStatus());
+      expiresAt(other.getExpiresAt());
       return this;
     }
 
@@ -309,14 +350,55 @@ public final class OpenAiFile {
       return this;
     }
 
+    /**
+     * <p>Когда файл будет удалён, Unix-секунды; <code>null</code> без <code>expires_after</code></p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage expiresAt(Nullable<Long> expiresAt) {
+      if (expiresAt.isNull()) {
+        this.expiresAt = null;
+      }
+      else if (expiresAt.isEmpty()) {
+        this.expiresAt = Optional.empty();
+      }
+      else {
+        this.expiresAt = Optional.of(expiresAt.get());
+      }
+      return this;
+    }
+
+    /**
+     * <p>Когда файл будет удалён, Unix-секунды; <code>null</code> без <code>expires_after</code></p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage expiresAt(Long expiresAt) {
+      this.expiresAt = Optional.ofNullable(expiresAt);
+      return this;
+    }
+
+    /**
+     * <p>Когда файл будет удалён, Unix-секунды; <code>null</code> без <code>expires_after</code></p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "expires_at",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage expiresAt(Optional<Long> expiresAt) {
+      this.expiresAt = expiresAt;
+      return this;
+    }
+
     @java.lang.Override
     public OpenAiFile build() {
-      return new OpenAiFile(id, object, bytes, createdAt, filename, purpose, status, additionalProperties);
+      return new OpenAiFile(id, object, bytes, createdAt, filename, purpose, status, expiresAt, additionalProperties);
     }
 
     @JsonAnySetter
     private void putAdditionalPropertyFromJson(String key, Object value) {
-      if (key.equalsIgnoreCase("id") || key.equalsIgnoreCase("object") || key.equalsIgnoreCase("bytes") || key.equalsIgnoreCase("created_at") || key.equalsIgnoreCase("filename") || key.equalsIgnoreCase("purpose") || key.equalsIgnoreCase("status")) {
+      if (key.equalsIgnoreCase("id") || key.equalsIgnoreCase("object") || key.equalsIgnoreCase("bytes") || key.equalsIgnoreCase("created_at") || key.equalsIgnoreCase("filename") || key.equalsIgnoreCase("purpose") || key.equalsIgnoreCase("status") || key.equalsIgnoreCase("expires_at")) {
         return;
       }
       this.additionalProperties.put(key, value);
